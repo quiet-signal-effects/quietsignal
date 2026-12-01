@@ -175,12 +175,38 @@
     }
     .app-card:hover .app-open { opacity: 0.9; }
 
+
+    /* ===== シークレットカード(QRトレイン Pilot版) =====
+       他のカードと同じ大きさ。ふだんは透明で、マウスを乗せる/タップすると現れる */
+    .secret-card {
+      cursor: default;
+    }
+    /* 罫線は残し、中身だけ透明にする */
+    .secret-card > * {
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .secret-card:hover,
+    .secret-card:focus-visible {
+      cursor: pointer;
+    }
+    .secret-card:hover > *,
+    .secret-card:focus-visible > * {
+      opacity: 1;
+    }
+    .secret-card:hover .app-num { opacity: 0.25; }
+    .secret-card:hover .app-note { opacity: 0.55; }
+    .secret-card:hover .app-open { opacity: 0.9; }
+
     @media (max-width: 768px) {
       .app-list { grid-template-columns: 1fr; }
       .app-card,
       .app-card:nth-child(2n) { border-right: none; border-bottom: 2px solid #24140e; }
       .app-card:nth-child(n+3) { border-top: none; }
       .app-card:last-child { border-bottom: none; }
+      /* スマホでは、シークレットカードは細い帯にして、タップで現れる */
+      .secret-card { max-height: 2rem; overflow: hidden; padding-top: 0; padding-bottom: 0; transition: opacity 0.3s, max-height 0.3s, padding 0.3s; }
+      .secret-card:hover, .secret-card:focus-visible { max-height: 20rem; padding-top: 2rem; padding-bottom: 2rem; }
     }
   </style>
   <!-- Google tag (gtag.js) -->
@@ -320,6 +346,17 @@
           <div class="app-note">PCはキーボード、スマホは画面のボタンで操作。対応ブラウザではホーム画面に追加できます。</div>
           <div class="app-open">Play in Browser →</div>
         </a>
+
+
+      <!-- シークレット:QRトレイン Pilot版(リンク先URLは差し替えてください) -->
+      <a class="app-card secret-card" href="QRtrain/index.html" rel="nofollow noopener" tabindex="-1" aria-hidden="true">
+        <div class="app-head">
+          <div class="app-name">QRトレイン【Pilot版】</div>
+          <div class="app-num">XX</div>
+        </div>
+        <div class="app-note">Pilot version</div>
+        <div class="app-open">Open in Browser →</div>
+      </a>
 
       </div>
     </div>
