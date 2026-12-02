@@ -15,7 +15,7 @@
     ["\u30B9\u30DA\u30FC\u30B7\u30A2 X", "\u6771\u6B66\u9244\u9053\uFF0FN100\u7CFB", "express", "#eeeae4", "#bab3a2"],
     ["\u3072\u306E\u3068\u308A", "\u8FD1\u757F\u65E5\u672C\u9244\u9053\uFF0F80000\u7CFB", "express", "#b52642", "#e76162"],
     ["\u3057\u307E\u304B\u305C", "\u8FD1\u757F\u65E5\u672C\u9244\u9053\uFF0F50000\u7CFB", "express", "#3097bd", "#f5e5a4"],
-    ["\u3057\u304A\u304B\u305C\u30FB\u3044\u3057\u3065\u3061", "JR\u56DB\u56FD\uFF0F8600\u7CFB", "express", "#d9e3dc", "#f97649"],
+    ["\u3057\u304A\u304B\u305C\u30FB\u3044\u3057\u3065\u3061\uFF088600\u7CFB\uFF09", "JR\u56DB\u56FD\uFF0F8600\u7CFB", "express", "#d9e3dc", "#f97649"],
     ["\u767D\u3044\u30BD\u30CB\u30C3\u30AF", "JR\u4E5D\u5DDE\uFF0F885\u7CFB", "express", "#f7f3e4", "#326ec1"],
     ["733\u7CFB\uFF08\u672D\u5E4C\u570F\uFF09", "JR\u5317\u6D77\u9053\uFF0F733\u7CFB", "electric", "#e0e5e4", "#85a743"],
     ["E721\u7CFB\uFF08\u4ED9\u53F0\u570F\uFF09", "JR\u6771\u65E5\u672C\uFF0FE721\u7CFB", "electric", "#e5e9df", "#45834e"],
@@ -41,7 +41,7 @@
     ["\u30B9\u30FC\u30D1\u30FC\u304A\u304D", "JR\u897F\u65E5\u672C\uFF0F\u30AD\u30CF187\u7CFB", "diesel", "#dbe6e5", "#386b9e"],
     ["\u5357\u98A8", "JR\u56DB\u56FD\uFF0F2700\u7CFB", "diesel", "#e9dcdc", "#a24543"],
     ["\u3086\u3075\u3044\u3093\u306E\u68EE", "JR\u4E5D\u5DDE\uFF0F\u30AD\u30CF71\u7CFB", "diesel", "#387966", "#caaa55"],
-    ["\u30DD\u30E9\u30EA\u30B9", "\u672D\u5E4C\u5E02\u96FB\uFF0FA1200\u5F62", "tram", "#f0eee9", "#6e8c86"],
+    ["\u30DD\u30E9\u30EA\u30B9", "\u672D\u5E4C\u5E02\u96FB\uFF0FA1200\u5F62", "tram", "#f0eee9", "#303236"],
     ["\u3089\u3063\u304F\u308B\u53F7", "\u51FD\u9928\u5E02\u96FB\uFF0F9600\u5F62", "tram", "#f5ead9", "#bc524d"],
     ["\u30E9\u30A4\u30C8\u30E9\u30A4\u30F3", "\u5B87\u90FD\u5BAE\u30E9\u30A4\u30C8\u30EC\u30FC\u30EB\uFF0FHU300\u5F62", "tram", "#eac24c", "#273839"],
     ["\u90FD\u96FB\u8352\u5DDD\u7DDA", "\u6771\u4EAC\u90FD\u4EA4\u901A\u5C40\uFF0F7700\u5F62", "tram", "#a0b176", "#315f49"],
@@ -111,7 +111,16 @@
     ["\u677E\u96FB\uFF08\u677E\u962A\u96FB\u6C17\u9244\u9053\uFF09", "\u677E\u962A\u7DDA\uFF0F\u30E2\u30CB201\u5F62\uFF08\u8EFD\u4FBF\u9244\u9053\u30FB\u8ECC\u9593762 mm\uFF09", "electric", "#eee0ba", "#315b47", true],
     ["\u30C9\u30AF\u30BF\u30FCS", "JR\u6771\u6D77\uFF0FN700S\uFF08\u691C\u6E2C\u6A5F\u80FD\u642D\u8F09\uFF09", "bullet", "#f5f4ed", "#2b4d90"],
     ["Max\u3068\u304D", "JR\u6771\u65E5\u672C\uFF0FE4\u7CFB\uFF08\u4E0A\u8D8A\u65B0\u5E79\u7DDA\uFF09", "bullet", "#eeeae3", "#253c76", true],
-    ["\u540D\u9244\u30D1\u30CE\u30E9\u30DE\u30AB\u30FC", "\u540D\u53E4\u5C4B\u9244\u9053\uFF0F7000\u7CFB", "express", "#c72f43", "#c32b3e", true]
+    ["\u540D\u9244\u30D1\u30CE\u30E9\u30DE\u30AB\u30FC", "\u540D\u53E4\u5C4B\u9244\u9053\uFF0F7000\u7CFB", "express", "#c72f43", "#c32b3e", true],
+    ["\u6771\u6B66\u30EA\u30D0\u30C6\u30A3", "\u6771\u6B66\u9244\u9053\uFF0F500\u7CFB", "express", "#eee9df", "#427b7f"],
+    ["\u3086\u308A\u304B\u3082\u3081", "\u3086\u308A\u304B\u3082\u3081\uFF0F7500\u7CFB", "electric", "#d8e0e2", "#4778a6"],
+    ["\u306A\u306A\u3064\u661F in \u4E5D\u5DDE", "JR\u4E5D\u5DDE\uFF0FDF200\u5F627000\u756A\u53F0\u30FB77\u7CFB", "dieselLocomotive", "#5b2930", "#c9a263"],
+    ["\u30AB\u30B7\u30AA\u30DA\u30A2", "JR\u6771\u65E5\u672C\uFF0FE26\u7CFB", "sleeper", "#d9e0e5", "#597796", true],
+    ["\u30D6\u30EB\u30FC\u30C8\u30EC\u30A4\u30F3", "\u56FD\u9244\u30FBJR\uFF0FEF65\u5F62\u30FB24\u7CFB", "sleeper", "#2e4878", "#e9dab4", true],
+    ["\u9759\u5CA1\u9244\u9053", "\u9759\u5CA1\u9244\u9053\uFF0FA3000\u5F62", "electric", "#dce0de", "#ca3e42"],
+    ["\u4F0A\u8C46\u30AF\u30EC\u30A4\u30EB", "JR\u6771\u65E5\u672C\uFF0F651\u7CFB", "express", "#f3ecde", "#c9829a", true],
+    ["\u56DB\u56FD\u307E\u3093\u306A\u304B\u5343\u5E74\u3082\u306E\u304C\u305F\u308A", "JR\u56DB\u56FD\uFF0F\u30AD\u30ED185\u7CFB", "diesel", "#24483b", "#c4a06e"],
+    ["\u3057\u307E\u3093\u30C8\u30ED\u30C3\u30B3", "JR\u56DB\u56FD\uFF0F\u30AD\u30CF54\u5F62\u30FB\u30C8\u30E945000\u5F62", "diesel", "#e4ac3b", "#a84d39"]
   ];
 
   // dist/game.mjs
@@ -121,6 +130,7 @@
     express: ["\u96FB\u8ECA", 4.8, 38],
     electric: ["\u96FB\u8ECA", 6, 27],
     mono: ["\u30E2\u30CE\u30EC\u30FC\u30EB", 6.9, 20],
+    sleeper: ["\u5BDD\u53F0\u5217\u8ECA", 3.4, 32],
     diesel: ["\u6C17\u52D5\u8ECA", 4.2, 29],
     tram: ["\u8DEF\u9762\u96FB\u8ECA", 7.6, 18],
     maglev: ["\u30EA\u30CB\u30A2", 2.8, 62],
@@ -151,7 +161,6 @@
     return [{ id, number, name, company, profile, body, stripe, type, status: retired ? "\u5F15\u9000" : "\u73FE\u5F79", a, v, info, starter: Boolean(starters[number]) }];
   });
   var byId = new Map(trains.map((train) => [train.id, train]));
-  var everydaySlots = Object.freeze(Array.from({ length: 81 }, (_, index) => catalogId(index + 1)));
   var reassignedSlots = { 13: 2, 20: 3, 32: 4, 47: 5 };
   var byNumber = new Map(trains.map((train) => [train.number, train.id]));
   var officialSlots = /* @__PURE__ */ new Map();
@@ -159,17 +168,19 @@
     const id = byNumber.get(reassignedSlots[slot] ?? slot);
     if (id) officialSlots.set(String(slot).padStart(2, "0"), id);
   }
-  var expansionCode = /^QR-TETSUDO:V1:(0[6-9]|[1-8][0-9]|9[0-9]|10[0-9]|11[01])$/u;
+  var dedicatedPrefix = "QR-TETSUDO:V1:";
   function codeFor(train) {
     const entry = [...officialSlots].find(([, id]) => id === train.id);
-    return entry ? "QR-TETSUDO:V1:" + entry[0] : null;
+    return entry ? dedicatedPrefix + entry[0] : null;
   }
   function resolvePayload(payload) {
-    const reserved = expansionCode.exec(payload);
-    if (reserved && reserved[0] === payload) return byId.get(officialSlots.get(reserved[1])) ?? null;
+    if (payload.startsWith(dedicatedPrefix)) {
+      const id = officialSlots.get(payload.slice(dedicatedPrefix.length));
+      if (id) return byId.get(id);
+    }
     let hash = 2166136261;
     for (const byte of new TextEncoder().encode(payload)) hash = Math.imul(hash ^ byte, 16777619);
-    return byId.get(everydaySlots[(hash >>> 0) % everydaySlots.length]);
+    return trains[(hash >>> 0) % trains.length];
   }
 
   // dist/art.mjs
@@ -859,6 +870,15 @@
   portraits.set(109, { file: "catalog-dr-max.webp", crop: [0, 190, 768, 644] });
   portraits.set(110, { file: "catalog-dr-max.webp", crop: [768, 190, 768, 644] });
   portraits.set(111, { file: "catalog-enshu-panorama.webp", crop: [768, 222, 768, 656] });
+  portraits.set(41, { file: "catalog-polaris-black.webp", crop: [270, 70, 1060, 920], scale: 0.94 });
+  for (let index = 0; index < 9; index++) {
+    const row = Math.floor(index / 3);
+    const top = Math.round(row * 1024 / 3);
+    portraits.set(112 + index, {
+      file: "catalog-120.webp",
+      crop: [index % 3 * 512, top, 512, Math.round((row + 1) * 1024 / 3) - top]
+    });
+  }
   var frameRatio = 384 / 341;
   function portraitFor(train) {
     const original = originals[train.id];

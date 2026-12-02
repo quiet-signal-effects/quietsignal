@@ -12,7 +12,7 @@
 <script defer src="app.bundle.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="#scan"><span class="mark" data-icon="train"></span>QRトレイン</a><span class="counter"><span data-icon="book"></span><strong id="count">0 / 111</strong></span></header>
+<header class="top"><a class="brand" href="#scan"><span class="mark" data-icon="train"></span>QRトレイン</a><span class="counter"><span data-icon="book"></span><strong id="count">0 / 120</strong></span></header>
 <main>
 <section id="scan" class="screen">
   <div class="hero">
@@ -24,7 +24,7 @@
     <p class="hero-tagline"><strong>まわりのQRから でんしゃをみつけよう！</strong></p>
   </div>
   <div class="board" id="scanner">
-    <div class="section-heading"><div><h2 id="scan-heading">QRを読み取る</h2><p>身近なQRや下の専用QRを読み取って、全111種類の車両を集めよう。</p></div><span class="accent-icon" data-icon="scan"></span></div>
+    <div class="section-heading"><div><h2 id="scan-heading">QRを読み取る</h2><p>身近なQRから、全120種類の車両を見つけよう。</p></div><span class="accent-icon" data-icon="scan"></span></div>
     <div class="viewfinder" id="viewfinder" hidden><video id="video" muted playsinline></video><div class="frame" id="scan-guide"></div></div>
     <p role="status" id="scan-status" hidden></p>
     <div class="scan-alt">
@@ -34,7 +34,7 @@
     <form id="manual" hidden><label for="payload">QRの内容</label><textarea id="payload" rows="2" placeholder="例：てつどう、12345、URL"></textarea><button class="secondary" type="submit">車両を探す</button></form>
   </div>
   <details class="board code-board" id="official-codes">
-    <summary>車両の専用QR（106種類）</summary>
+    <summary>車両の専用QR（115種類）</summary>
     <p>別の端末でQRを表示して読み取れます。この端末では「このQRで発見」を押して遊べます。</p>
     <label for="code-choice">車両を選ぶ</label>
     <select id="code-choice"></select>
@@ -43,7 +43,7 @@
   </details>
 </section>
 <section id="collection" class="screen" hidden>
-  <div class="page-title"><span class="accent-icon" data-icon="book"></span><h1>車両図鑑</h1><p id="progress"></p><p id="preview-status" role="status" hidden>全111車両をプレビュー中</p></div>
+  <div class="page-title"><span class="accent-icon" data-icon="book"></span><h1>車両図鑑</h1><p id="progress"></p><p id="preview-status" role="status" hidden>全120車両をプレビュー中</p></div>
   <div class="board collection-action">
     <label for="collection-filter">表示する車両</label>
     <select id="collection-filter"><option value="all">すべて</option><option value="found">発見済み</option><option value="picked">選択中</option></select>
