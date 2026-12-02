@@ -161,10 +161,11 @@
     return [{ id, number, name, company, profile, body, stripe, type, status: retired ? "\u5F15\u9000" : "\u73FE\u5F79", a, v, info, starter: Boolean(starters[number]) }];
   });
   var byId = new Map(trains.map((train) => [train.id, train]));
-  var reassignedSlots = { 13: 2, 20: 3, 32: 4, 47: 5 };
+  var starterSlots = { 1: 1, 2: 13, 3: 20, 4: 32, 5: 47 };
+  var reassignedSlots = { ...starterSlots, 13: 2, 20: 3, 32: 4, 47: 5 };
   var byNumber = new Map(trains.map((train) => [train.number, train.id]));
   var officialSlots = /* @__PURE__ */ new Map();
-  for (let slot = 6; slot <= catalog.length; slot++) {
+  for (let slot = 1; slot <= catalog.length; slot++) {
     const id = byNumber.get(reassignedSlots[slot] ?? slot);
     if (id) officialSlots.set(String(slot).padStart(2, "0"), id);
   }
