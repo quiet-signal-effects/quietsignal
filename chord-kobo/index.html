@@ -215,7 +215,7 @@ function extra(R){const m=(R.m&&R.m[sel.b])||{};
 <div class="r"><span class="lab">この小節に</span>${MK.map(([k,t])=>{const on=k.length===1?m[k]:k[0]==='v'?m.v===k.slice(2):m.n===k.slice(2);return `<button data-a="mk:${k}"${on?' style="outline:2px solid var(--ac)"':''}>${t}</button>`}).join('')}<button data-a="mk:x">解除</button></div>
 <div class="r"><span class="lab">段の繰り返し</span>${['×2','×3','×4'].map(v=>`<button data-a="rep:${v}"${R.rep===v?' style="outline:2px solid var(--ac)"':''}>${v}</button>`).join('')}<button data-a="rep:*">自由入力</button><button data-a="rep:">解除</button></div>`}
 let dockOpen=true,moreOpen=false,typed=false;
-let clip=[],rangeEnd=null,drag=null,suppressClick=false,editCode=false;
+let clip=[],rowClip=null,rangeEnd=null,drag=null,suppressClick=false,editCode=false;
 const position=el=>({r:+el.dataset.r,b:+el.dataset.b,s:+el.dataset.s});
 const sameCell=(a,b)=>a.r===b.r&&a.b===b.b&&a.s===b.s;
 const cellIndex=(cells,p)=>cells.findIndex(([r,b,s])=>sameCell({r,b,s},p));
@@ -268,7 +268,11 @@ function renderDock(){
  if(!dockOpen){d.innerHTML='<button data-a="tog">▲ 入力パネルを開く</button>';return}
  const code=S.rows[sel.r].t==='c';
  renderDock0();
- d.insertAdjacentHTML('afterbegin',`<div class="r" style="margin:0 0 6px"><button data-a="tog">▼ 閉じる</button>${code?`<span class="lab">選択範囲</span><button data-a="copy" title="コピー (Ctrl+C)">コピー</button><button data-a="cut" title="切り取り (Ctrl+X)">切り取り</button><button data-a="paste" title="貼り付け (Ctrl+V)"${clip.length?'':' disabled'}>貼り付け</button>`:''}<button class="rclr" data-a="rclr" title="小節線と記号を残して行の入力内容を消す">行クリア</button></div>`);
+ d.insertAdjacentHTML('afterbegin',`<div class="r" style="margin:0 0 6px">
+ <button data-a="tog">▼ 閉じる</button>
+ <button data-a="rcopy">行コピー</button><button data-a="rcut">行切り取り</button><button data-a="rpaste"${rowClip?'':' disabled'}>行貼り付け</button>
+ <button class="rclr" data-a="rclr" title="小節線と記号を残して行の入力内容を消す">行クリア</button>
+ </div>${code?`<div class="r"><button data-a="copy" title="部分コピー (Ctrl+C)">部分コピー</button><button data-a="cut" title="部分切り取り (Ctrl+X)">部分切り取り</button><button data-a="paste" title="部分貼り付け (Ctrl+V)"${clip.length?'':' disabled'}>部分貼り付け</button></div>`:''}`);
  d.scrollTop=st;
 }
 function QM(R){const m=(R.m&&R.m[sel.b])||{},on=c=>c?' style="outline:2px solid var(--ac)"':'';
@@ -330,6 +334,22 @@ function mv(dir){commit();typed=false;const R0=S.rows[sel.r];let L=flat();if(R0.
 function addRow(t){if(S.rows.length>=25){alert('段数は最大25段です（A4 1ページに収めるため）');return}const row=t==='c'?mkRow(S.max):mkTxt();S.rows.splice(sel.r+1,0,row);sel=t==='c'?{r:sel.r+1,b:0,s:0}:{r:sel.r+1};commit();all()}
 function act(a){const R=S.rows[sel.r];
  if(['copy','cut','paste'].includes(a))return clipboardAction(a);
+ if(a==='rcopy'){
+  rowClip=JSON.stringify(R);
+  return renderDock();
+ }
+ if(a==='rcut'||a==='rpaste'){
+  if(a==='rpaste'&&!rowClip)return;
+  commit();typed=false;
+  if(a==='rcut'){
+   rowClip=JSON.stringify(R);
+   if(S.rows.length>1)S.rows.splice(sel.r,1);
+   else S.rows[0]=mkRow(S.max);
+   sel.r=Math.min(sel.r,S.rows.length-1);
+  }else S.rows[sel.r]=JSON.parse(rowClip);
+  sel=S.rows[sel.r].t==='c'?{r:sel.r,b:0,s:0}:{r:sel.r};
+  commit();return all();
+ }
  if(a==='free'){
   const B=R.bars[sel.b],old=B[sel.s];
   const value=prompt('このマスに表示する文字',isFree(old)?freeText(old):isSym(old)?'':old);
