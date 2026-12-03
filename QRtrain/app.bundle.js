@@ -1931,14 +1931,16 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const strikes = [
       {
-        start: 55,
+        start: 0,
+        duration: 1440,
         cloud: new Path2D("M27 69 C12 67 13 45 30 39 C36 20 58 16 73 25 C88 6 117 10 129 31 C157 25 178 40 175 57 C173 73 151 78 132 74 C112 83 85 81 68 74 C52 79 37 76 27 69Z"),
         bolt: new Path2D("M99 68 L53 142 91 133 52 204 101 192 56 288 133 195 89 204 137 125 96 138Z"),
         cloudBottom: 73,
         cloudTop: 12
       },
       {
-        start: 1190,
+        start: 1500,
+        duration: 1670,
         cloud: new Path2D("M442 60 C425 53 431 32 449 28 C459 12 483 10 499 23 C518 4 551 11 561 32 C581 26 603 39 602 55 C602 73 575 79 554 69 C535 79 513 76 497 70 C476 77 451 73 442 60Z"),
         bolt: new Path2D("M518 64 L530 139 561 118 548 187 581 167 571 253 617 135 577 159 586 83 546 109 534 63Z"),
         cloudBottom: 70,
@@ -1951,18 +1953,20 @@
       new Path2D("M-35 262 C75 264 204 282 298 249 C367 225 394 228 460 233 C546 240 610 215 680 216")
     ];
     const smoke = [[82, 262, 88], [175, 222, 111], [271, 248, 122], [367, 212, 108], [476, 235, 115], [563, 262, 95], [320, 291, 137]];
-    const started = performance.now();
+    let lastFrame;
+    let time = 0;
     const clamp = (value) => Math.min(1, Math.max(0, value));
     function draw(now) {
       if (discoveryWeather !== state) return;
-      const time = now - started;
+      if (lastFrame !== undefined) time += Math.min(80, Math.max(0, now - lastFrame));
+      lastFrame = now;
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.clearRect(0, 0, 640, 360);
 
-      for (const { start, cloud, bolt, cloudTop, cloudBottom } of strikes) {
+      for (const { start, duration, cloud, bolt, cloudTop, cloudBottom } of strikes) {
         const elapsed = time - start;
-        if (elapsed < 0 || elapsed >= 1080) continue;
-        const opacity = clamp((1080 - elapsed) / 200);
+        if (elapsed < 0 || elapsed >= duration) continue;
+        const opacity = clamp((duration - elapsed) / 240);
         ctx.save();
         ctx.globalAlpha = opacity * 0.72;
         const cloudColor = ctx.createLinearGradient(0, cloudTop, 0, cloudBottom);
@@ -1975,7 +1979,7 @@
         ctx.save();
         if (!reduced) {
           ctx.beginPath();
-          ctx.rect(0, cloudBottom - 9, 640, 52 + 190 * clamp(elapsed / 180));
+          ctx.rect(0, cloudBottom - 9, 640, 151 + 91 * clamp(elapsed / 140));
           ctx.clip();
         }
         ctx.globalAlpha = opacity;
@@ -1987,7 +1991,7 @@
       }
 
       for (const [index, gust] of gusts.entries()) {
-        const progress = (time - 2320 - index * 85) / 1360;
+        const progress = (time - 3220 - index * 85) / 1360;
         if (progress < 0 || progress >= 1) continue;
         ctx.save();
         ctx.globalAlpha = Math.min(clamp(progress * 10), clamp((1 - progress) * 10)) * 0.69;
@@ -2004,7 +2008,7 @@
       }
 
       for (const [index, [x, y, size]] of smoke.entries()) {
-        const progress = (time - 3910 - index * 43) / 1530;
+        const progress = (time - 4810 - index * 43) / 1530;
         if (progress < 0 || progress >= 1) continue;
         ctx.save();
         const radius = reduced ? size : size * (0.45 + progress * 0.84);
@@ -2020,14 +2024,14 @@
         ctx.restore();
       }
 
-      if (time >= 4670) portrait.style.visibility = state.visibility;
-      if (time >= 5800) clearDiscoveryLightning();
+      if (time >= 5570) portrait.style.visibility = state.visibility;
+      if (time >= 6700) clearDiscoveryLightning();
       else state.frame = requestAnimationFrame(draw);
     }
     state.timeout = window.setTimeout(() => {
       if (discoveryWeather === state) clearDiscoveryLightning();
-    }, 5900);
-    draw(started);
+    }, 8500);
+    draw(performance.now());
   }
   function discover(payload) {
     if (payload.length === 0) {
