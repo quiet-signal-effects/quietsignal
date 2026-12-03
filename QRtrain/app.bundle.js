@@ -123,7 +123,18 @@
     ["\u3057\u307E\u3093\u30C8\u30ED\u30C3\u30B3", "JR\u56DB\u56FD\uFF0F\u30AD\u30CF54\u5F62\u30FB\u30C8\u30E945000\u5F62", "diesel", "#e4ac3b", "#a84d39"],
     ["\u4F0A\u52E2\u5FD7\u6469\u30E9\u30A4\u30CA\u30FC\uFF08\u8D64\uFF09", "\u8FD1\u757F\u65E5\u672C\u9244\u9053\uFF0F23000\u7CFB", "express", "#ba3649", "#eee2cd"],
     ["\u8FD1\u9244\u7279\u6025ACE\uFF08\u65B0\u5857\u88C5\uFF09", "\u8FD1\u757F\u65E5\u672C\u9244\u9053\uFF0F22000\u7CFB", "express", "#f4efe3", "#e89145"],
-    ["\u8FD1\u9244 \u3042\u304A\u305E\u3089II", "\u8FD1\u757F\u65E5\u672C\u9244\u9053\uFF0F15200\u7CFB\uFF08\u56E3\u4F53\u5C02\u7528\uFF09", "express", "#efeee4", "#3f78ad"]
+    ["\u8FD1\u9244 \u3042\u304A\u305E\u3089II", "\u8FD1\u757F\u65E5\u672C\u9244\u9053\uFF0F15200\u7CFB\uFF08\u56E3\u4F53\u5C02\u7528\uFF09", "express", "#efeee4", "#3f78ad"],
+    ["イーストアイ", "JR東日本／E926形", "bullet", "#f4f2eb", "#d63c47"],
+    ["つばさ", "JR東日本／E8系", "bullet", "#e4e5e9", "#684990"],
+    ["ひかりレールスター", "JR西日本／700系7000番台", "bullet", "#d9d9d6", "#e5b538"],
+    ["新快速（223系）", "JR西日本／223系2000番台", "electric", "#d5d5ce", "#827364"],
+    ["KURO（3000形）", "岡山電気軌道／3000形", "tram", "#292725", "#bda26e"],
+    ["吉備線（桃太郎線）", "JR西日本／キハ40形", "diesel", "#d6663a", "#b4462d"],
+    ["嵯峨野トロッコ列車", "嵯峨野観光鉄道／DE10形・SK100形客車", "dieselLocomotive", "#903d2d", "#e9b854"],
+    ["はくたか", "JR東日本・JR西日本／E7系・W7系", "bullet", "#f0ece5", "#3374ab"],
+    ["SATONO", "JR東日本／HB-E300系", "diesel", "#c9df95", "#3c8767"],
+    ["カムイ（789系）", "JR北海道／789系1000番台", "express", "#d8dde0", "#82639e"],
+    ["ライラック（789系）", "JR北海道／789系0番台", "express", "#d9dcd9", "#76ad47"]
   ];
 
   // dist/game.mjs
@@ -208,8 +219,111 @@
     ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+  // Self-contained illustrations for catalog entries 124–134.
+  var expansionArt = {
+    124: { nose: 47, roof: "#e7e9e8", belt: 47, end: "#d63c47", mark: "East i", gear: "sensor" },
+    125: { nose: 56, roof: "#684990", belt: 46, trim: "#d9ad50", mark: "E8" },
+    126: { nose: 40, roof: "#b8bfc0", belt: 58, trim: "#35373b", mark: "Rail Star" },
+    127: { nose: 12, roof: "#9fa9a8", belt: 50, trim: "#42678b", end: "#666d6c", mark: "新快速", gear: "pantograph" },
+    128: { nose: 3, roof: "#42403a", belt: 61, end: "#221e1b", mark: "KURO", gear: "pantograph" },
+    129: { nose: 7, roof: "#a09885", belt: 58, mark: "桃太郎線", gear: "vents" },
+    130: { nose: 5, roof: "#524037", belt: 49, end: "#9e4433", mark: "嵯峨野", gear: "hood" },
+    131: { nose: 44, roof: "#3374ab", belt: 56, trim: "#a76b42", mark: "W7" },
+    132: { nose: 14, roof: "#d8e6b9", belt: 49, end: "#428a8b", mark: "SATONO", gear: "vents" },
+    133: { nose: 22, roof: "#b0bac4", belt: 55, end: "#a9b5bf", trim: "#4e5c83", mark: "カムイ" },
+    134: { nose: 19, roof: "#aeb9b0", belt: 56, end: "#76ad47", trim: "#40464c", mark: "ライラック" }
+  };
+  function drawExpansionTrain(ctx, train) {
+    const { nose, roof, belt, trim, end, mark, gear } = expansionArt[train.number];
+    const ink = "#26363b";
+    const glass = "#233e4a";
+    const shoulder = 202 - nose;
+    const cabX = shoulder - 4;
+    const windshieldWidth = Math.min(36, 17 + nose / 3);
+    oval(ctx, 115, 85, 105, 4, "#293e3d28");
+    for (const x of [37, 60, 145, 174]) {
+      oval(ctx, x, 72, 10, 10, ink);
+      oval(ctx, x, 72, 4, 4, "#889391");
+    }
+    const outline = new Path2D();
+    outline.moveTo(14, 32);
+    outline.quadraticCurveTo(14, 17, 32, 17);
+    outline.lineTo(shoulder, 17);
+    outline.quadraticCurveTo(shoulder + 13, 17, shoulder + 19, 31);
+    outline.quadraticCurveTo(shoulder + 27, 48, 216, 56);
+    outline.quadraticCurveTo(224, 60, 219, 67);
+    outline.quadraticCurveTo(215, 72, 201, 72);
+    outline.lineTo(24, 72);
+    outline.quadraticCurveTo(14, 72, 14, 61);
+    outline.closePath();
+
+    ctx.save();
+    ctx.clip(outline);
+    ctx.fillStyle = train.body;
+    ctx.fillRect(12, 16, 212, 58);
+    if (end) {
+      ctx.fillStyle = end;
+      ctx.fillRect(cabX, 17, 224 - cabX, 55);
+    }
+    ctx.fillStyle = roof;
+    ctx.fillRect(12, 17, 212, 7);
+    ctx.fillStyle = train.stripe;
+    ctx.fillRect(12, belt, 212, train.profile === "bullet" ? 6 : 9);
+    if (trim) {
+      ctx.fillStyle = trim;
+      ctx.fillRect(12, belt - 3, 212, 3);
+    }
+    ctx.fillStyle = "#26363b24";
+    ctx.fillRect(12, 66, 212, 6);
+    for (let x = 27; x + 22 < cabX; x += 28) {
+      const windowY = gear === "hood" ? 30 : 29;
+      round(ctx, x, windowY, 21, 15, 3, glass);
+      round(ctx, x + 3, windowY + 3, 14, 4, 1, "#94bac0");
+    }
+    round(ctx, cabX, 27, windshieldWidth, 17, 5, glass);
+    round(ctx, cabX + 3, 29, windshieldWidth - 8, 4, 2, "#9cc2cb");
+    oval(ctx, 207, 59, 5, 2.6, "#fff3b2");
+    oval(ctx, 195, 59, 3.5, 2.6, "#fff3b2");
+
+    if (gear === "hood") {
+      round(ctx, 98, 42, 52, 23, 3, "#8f392c");
+      for (let x = 104; x < 145; x += 7) round(ctx, x, 46, 3, 12, 1, "#5a332d");
+    }
+    const plateWidth = mark.length > 5 ? 49 : 40;
+    round(ctx, 28, belt + 1, plateWidth, 11, 2, gear === "pantograph" && train.number === 128 ? "#503d24" : ink);
+    ctx.fillStyle = "#fff5cc";
+    ctx.font = "bold 7px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(mark, 28 + plateWidth / 2, belt + 9, plateWidth - 4);
+    ctx.restore();
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.stroke(outline);
+    if (gear === "pantograph") {
+      ctx.beginPath();
+      ctx.moveTo(83, 17);
+      ctx.lineTo(96, 6);
+      ctx.lineTo(108, 16);
+      ctx.moveTo(90, 6);
+      ctx.lineTo(102, 6);
+      ctx.stroke();
+    }
+    if (gear === "sensor" || gear === "vents") {
+      round(ctx, 65, 12, 32, 6, 2, roof);
+      round(ctx, 105, 12, 19, 6, 2, gear === "sensor" ? train.stripe : roof);
+    }
+  }
   function drawTrain(ctx, id, x, y, scale) {
     const train = byId.get(id);
+    if (expansionArt[train.number]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      drawExpansionTrain(ctx, train);
+      ctx.restore();
+      return;
+    }
     const profile = train.profile;
     const noseByProfile = { bullet: 36, highSpeed: 36, express: 21, maglev: 40 };
     const { body, stripe, face, nose } = shapes[id] ?? {
@@ -899,6 +1013,19 @@
     return original ? { file: "starter-trains.png", crop: original, scale: 0.88 } : portraits.get(train.number);
   }
   function collectionArt(train, lazy = false) {
+    if (expansionArt[train.number]) {
+      const frame = document.createElement("div");
+      frame.className = "train-portrait";
+      frame.style.setProperty("--portrait-ratio", frameRatio);
+      frame.setAttribute("aria-hidden", "true");
+      const canvas = trainArt(train.id);
+      canvas.style.width = "92%";
+      canvas.style.height = "auto";
+      frame.style.display = "grid";
+      frame.style.placeItems = "center";
+      frame.append(canvas);
+      return frame;
+    }
     return renderPortrait(portraitFor(train), lazy);
   }
   function kodamaCoverArt() {
@@ -945,6 +1072,16 @@
     return cache.get(train.id);
   }
   async function prepare(train) {
+    if (expansionArt[train.number]) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 233;
+      canvas.height = 92;
+      const ctx = canvas.getContext("2d");
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+      drawTrain(ctx, train.id, 2, 2, 1);
+      return canvas;
+    }
     const { file, crop } = portraitFor(train);
     return cutoutPortrait(await loadSheet(file), crop);
   }
