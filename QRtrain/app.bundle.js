@@ -1929,11 +1929,26 @@
     portrait.style.visibility = "hidden";
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const bolt = new Path2D("M55 0 8 86 39 77 7 160 94 68 55 77 81 28 52 40Z");
+    const strikes = [
+      {
+        start: 55,
+        cloud: new Path2D("M27 69 C12 67 13 45 30 39 C36 20 58 16 73 25 C88 6 117 10 129 31 C157 25 178 40 175 57 C173 73 151 78 132 74 C112 83 85 81 68 74 C52 79 37 76 27 69Z"),
+        bolt: new Path2D("M99 68 L53 142 91 133 52 204 101 192 56 288 133 195 89 204 137 125 96 138Z"),
+        cloudBottom: 73,
+        cloudTop: 12
+      },
+      {
+        start: 910,
+        cloud: new Path2D("M442 60 C425 53 431 32 449 28 C459 12 483 10 499 23 C518 4 551 11 561 32 C581 26 603 39 602 55 C602 73 575 79 554 69 C535 79 513 76 497 70 C476 77 451 73 442 60Z"),
+        bolt: new Path2D("M518 64 L530 139 561 118 548 187 581 167 571 253 617 135 577 159 586 83 546 109 534 63Z"),
+        cloudBottom: 70,
+        cloudTop: 10
+      }
+    ];
     const gusts = [
-      new Path2D("M-25 134 C62 142 125 144 198 133 C270 122 289 77 248 76 C215 75 195 110 220 128 C278 169 432 115 675 121"),
-      new Path2D("M-25 181 C105 190 216 198 287 172 C353 148 363 105 328 109 C303 113 291 143 312 159 C378 207 501 162 674 153"),
-      new Path2D("M-25 216 C124 234 237 218 324 202 C432 182 569 193 674 181")
+      new Path2D("M-35 136 C28 142 125 157 196 133 C261 111 271 56 237 57 C201 59 189 97 215 120 C252 154 343 137 413 110 C474 87 504 47 474 44 C443 40 429 76 449 100 C485 144 565 114 680 92"),
+      new Path2D("M-36 211 C53 218 139 226 220 206 C291 189 319 153 295 137 C268 117 239 147 257 174 C294 226 427 215 505 187 C558 168 602 162 682 163"),
+      new Path2D("M-35 262 C75 264 204 282 298 249 C367 225 394 228 460 233 C546 240 610 215 680 216")
     ];
     const smoke = [[82, 262, 88], [175, 222, 111], [271, 248, 122], [367, 212, 108], [476, 235, 115], [563, 262, 95], [320, 291, 137]];
     const started = performance.now();
@@ -1944,36 +1959,46 @@
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.clearRect(0, 0, 640, 360);
 
-      for (const [index, x] of [23, 617].entries()) {
-        const progress = (time - 55 - index * 170) / 915;
-        if (progress < 0 || progress >= 1) continue;
+      for (const { start, cloud, bolt, cloudTop, cloudBottom } of strikes) {
+        const elapsed = time - start;
+        if (elapsed < 0 || elapsed >= 825) continue;
+        const opacity = clamp((825 - elapsed) / 220);
         ctx.save();
-        ctx.translate(x, 17);
-        ctx.scale(index === 0 ? 1 : -1, 1);
-        if (!reduced) {
-          ctx.beginPath();
-          ctx.rect(-5, 0, 105, 165 * clamp(progress / 0.23));
-          ctx.clip();
+        if (elapsed >= 110) {
+          if (!reduced) {
+            ctx.beginPath();
+            ctx.rect(0, cloudBottom - 6, 640, 232 * clamp((elapsed - 110) / 290) + 6);
+            ctx.clip();
+          }
+          ctx.globalAlpha = opacity;
+          ctx.shadowColor = "#f3d25e";
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = "#ffd02c";
+          ctx.fill(bolt);
         }
-        ctx.globalAlpha = clamp(1 - (progress - 0.63) / 0.37);
-        ctx.shadowColor = "#efd06a";
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = "#ffd02c";
-        ctx.fill(bolt);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = clamp(elapsed / 105) * opacity * 0.94;
+        const cloudColor = ctx.createLinearGradient(0, cloudTop, 0, cloudBottom);
+        cloudColor.addColorStop(0, "#f0eee6");
+        cloudColor.addColorStop(1, "#898981");
+        ctx.fillStyle = cloudColor;
+        ctx.fill(cloud);
         ctx.restore();
       }
 
       for (const [index, gust] of gusts.entries()) {
-        const progress = (time - 1150 - index * 95) / 940;
+        const progress = (time - 1760 - index * 85) / 1360;
         if (progress < 0 || progress >= 1) continue;
         ctx.save();
-        ctx.globalAlpha = Math.min(clamp(progress * 5), clamp((1 - progress) * 5)) * 0.88;
+        ctx.globalAlpha = Math.min(clamp(progress * 10), clamp((1 - progress) * 10)) * 0.93;
         ctx.strokeStyle = "#251e17";
-        ctx.lineWidth = index === 2 ? 3 : 5;
+        ctx.lineWidth = index === 2 ? 3.5 : 6;
         ctx.lineCap = "round";
         if (!reduced) {
           ctx.beginPath();
-          ctx.rect(640 * progress - 330, 0, 415, 360);
+          ctx.rect(990 * progress - 335, 0, 350, 360);
           ctx.clip();
         }
         ctx.stroke(gust);
@@ -1981,7 +2006,7 @@
       }
 
       for (const [index, [x, y, size]] of smoke.entries()) {
-        const progress = (time - 2310 - index * 43) / 1530;
+        const progress = (time - 3330 - index * 43) / 1530;
         if (progress < 0 || progress >= 1) continue;
         ctx.save();
         const radius = reduced ? size : size * (0.45 + progress * 0.84);
@@ -1997,14 +2022,14 @@
         ctx.restore();
       }
 
-      if (time >= 3070) portrait.style.visibility = state.visibility;
-      if (time >= 4200) clearDiscoveryLightning();
+      if (time >= 4090) portrait.style.visibility = state.visibility;
+      if (time >= 5220) clearDiscoveryLightning();
       else state.frame = requestAnimationFrame(draw);
     }
     state.timeout = window.setTimeout(() => {
       if (discoveryWeather === state) clearDiscoveryLightning();
-    }, 4300);
-    draw(started + 80);
+    }, 5320);
+    draw(started);
   }
   function discover(payload) {
     if (payload.length === 0) {
