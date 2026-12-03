@@ -2065,9 +2065,12 @@
     const weatherEffect = ["bullet", "maglev", "highSpeed"].includes(train.profile);
     if (weatherEffect) delete discovery.dataset.effect;
     else discovery.dataset.effect = train.profile;
-    const stage = $("reveal-art");
+    const art = $("reveal-art");
+    const stage = art.closest(".reveal") ?? art;
+    const legacySmoke = stage.querySelector(".reveal-smoke");
+    if (legacySmoke) legacySmoke.style.display = weatherEffect ? "none" : "";
     const portrait = collectionArt(train);
-    stage.replaceChildren(portrait);
+    art.replaceChildren(portrait);
     if (!discovery.open) discovery.showModal();
     playDiscoveryLightning(stage, portrait, train.profile);
   }
