@@ -1902,7 +1902,7 @@
     discoveryLightning?.remove();
     discoveryLightning = undefined;
   }
-  function playDiscoveryLightning(discovery, profile) {
+  function playDiscoveryLightning(portrait, profile) {
     clearDiscoveryLightning();
     if (profile !== "bullet" && profile !== "maglev") return;
     const namespace = "http://www.w3.org/2000/svg";
@@ -1914,8 +1914,7 @@
       position: "absolute", inset: "0", width: "100%", height: "100%",
       pointerEvents: "none", zIndex: "4", overflow: "hidden"
     });
-    const maglev = profile === "maglev";
-    const sparkColor = maglev ? "#dfd5ff" : "#ffdc78";
+    const sparkColor = "#ffd76b";
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gustPaths = [
       "M-5 194 C37 195 78 202 106 189 C133 177 134 154 114 153 C95 151 87 170 99 182 C119 201 169 192 207 176",
@@ -1927,7 +1926,7 @@
       const gust = document.createElementNS(namespace, "path");
       gust.setAttribute("d", shape);
       gust.setAttribute("fill", "none");
-      gust.setAttribute("stroke", "#292622");
+      gust.setAttribute("stroke", "#171613");
       gust.setAttribute("stroke-width", index % 2 === 0 ? "2.6" : "1.25");
       gust.setAttribute("stroke-linecap", "round");
       gust.setAttribute("pathLength", "1");
@@ -1939,13 +1938,13 @@
         { opacity: 0.59, strokeDashoffset: 0.28, offset: 0.36 },
         { opacity: 0.46, strokeDashoffset: 0, offset: 0.65 },
         { opacity: 0, strokeDashoffset: -0.35 }
-      ], { duration: 1900, delay: [70, 250, 1280, 1450][index], fill: "both" });
+      ], { duration: 1900, delay: [280, 410, 1430, 1590][index], fill: "both" });
     }
     const gold = document.createElementNS(namespace, "linearGradient");
     gold.id = "discovery-bolt-gold";
     gold.setAttribute("x2", "80%");
     gold.setAttribute("y2", "100%");
-    for (const [offset, color] of [["0%", "#f3de9d"], ["47%", "#d8b25a"], ["100%", "#ad7b38"]]) {
+    for (const [offset, color] of [["0%", "#fff4b4"], ["45%", "#ffd233"], ["100%", "#efaf0b"]]) {
       const stop = document.createElementNS(namespace, "stop");
       stop.setAttribute("offset", offset);
       stop.setAttribute("stop-color", color);
@@ -1954,28 +1953,35 @@
     const definitions = document.createElementNS(namespace, "defs");
     definitions.append(gold);
     layer.append(definitions);
-    const boltPositions = [
-      "translate(66 41) rotate(24 32 50) scale(0.66)",
-      "translate(484 51) rotate(29 29 46) scale(0.60)",
-      "translate(489 246) rotate(25 28 43) scale(0.56)"
+    const cloud = document.createElementNS(namespace, "path");
+    cloud.setAttribute("d", "M287 70 C266 71 257 61 260 49 C262 38 273 31 285 33 C288 20 302 14 315 20 C326 8 345 12 353 26 C369 23 384 32 386 45 C403 44 410 63 398 73 C390 81 372 82 358 76 C346 85 328 87 313 78 C303 80 294 77 287 70Z");
+    cloud.setAttribute("fill", "#9a968d");
+    cloud.style.opacity = "0.22";
+    layer.append(cloud);
+    if (!reducedMotion) cloud.animate([
+      { opacity: 0 }, { opacity: 0.28, offset: 0.18 },
+      { opacity: 0.23, offset: 0.76 }, { opacity: 0 }
+    ], { duration: 3000, delay: 100, fill: "both" });
+
+    const boltShapes = [
+      "M292 63 L249 112 274 119 232 178 256 153 292 117 267 107Z",
+      "M331 69 L300 128 320 130 290 193 343 121 323 116Z",
+      "M369 66 L366 121 391 109 382 157 402 145 395 197 425 125 402 138 413 92 381 107Z"
     ];
-    for (const [index, transform] of boltPositions.entries()) {
+    for (const [index, shape] of boltShapes.entries()) {
       const bolt = document.createElementNS(namespace, "path");
-      bolt.setAttribute("d", "M82 0 5 85 45 85 14 150 99 58 59 58 Z");
-      bolt.setAttribute("transform", transform);
+      bolt.setAttribute("d", shape);
       bolt.setAttribute("fill", "url(#discovery-bolt-gold)");
-      bolt.setAttribute("stroke", "#8e733e");
-      bolt.setAttribute("stroke-width", "1.25");
-      bolt.setAttribute("stroke-linejoin", "round");
-      bolt.style.filter = "drop-shadow(1px 1px 1px #8c73434d)";
+      bolt.style.filter = "drop-shadow(0 0 4px #f4c8448c)";
       layer.append(bolt);
-      if (reducedMotion) bolt.style.opacity = "0.65";
+      if (reducedMotion) bolt.style.opacity = "0.86";
       else bolt.animate([
-        { opacity: 0 },
-        { opacity: 0.85, offset: 0.22 },
-        { opacity: 0.76, offset: 0.62 },
-        { opacity: 0 }
-      ], { duration: 840, delay: 360 + index * 830, fill: "both" });
+        { opacity: 0, clipPath: "inset(0 0 100% 0)" },
+        { opacity: 1, clipPath: "inset(0 0 0 0)", offset: 0.15 },
+        { opacity: 0.48, clipPath: "inset(0 0 0 0)", offset: 0.31 },
+        { opacity: 0.94, clipPath: "inset(0 0 0 0)", offset: 0.45 },
+        { opacity: 0, clipPath: "inset(0 0 0 0)" }
+      ], { duration: 780, delay: 460 + index * 740, fill: "both" });
     }
     for (let index = 0; index < 28; index++) {
       const angle = index * Math.PI / 14;
@@ -1996,7 +2002,8 @@
         { opacity: 0 }
       ], { duration: 1150 + index % 3 * 200, delay: 350 + index % 7 * 315, fill: "both" });
     }
-    discovery.append(layer);
+    portrait.style.position = "relative";
+    portrait.append(layer);
     discoveryLightning = layer;
     window.setTimeout(() => {
       if (discoveryLightning === layer) clearDiscoveryLightning();
@@ -2032,10 +2039,13 @@
     $("reveal-description").textContent = train.starter ? train.info : "";
     $("reveal-description").hidden = !train.starter;
     const discovery = $("discovery");
-    discovery.dataset.effect = [58, 82].includes(train.number) ? "yellow" : train.profile === "highSpeed" ? "bullet" : train.profile;
-    $("reveal-art").replaceChildren(collectionArt(train));
+    const weatherEffect = train.profile === "bullet" || train.profile === "maglev";
+    if (weatherEffect) delete discovery.dataset.effect;
+    else discovery.dataset.effect = train.profile === "highSpeed" ? "bullet" : train.profile;
+    const portrait = collectionArt(train);
+    $("reveal-art").replaceChildren(portrait);
     if (!discovery.open) discovery.showModal();
-    playDiscoveryLightning(discovery, train.profile);
+    playDiscoveryLightning(portrait, train.profile);
   }
   $("discovery").addEventListener("close", () => {
     if (!$("discovery").open) clearDiscoveryLightning();
