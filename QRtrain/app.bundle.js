@@ -370,6 +370,10 @@
       distance: 800,
       points: [[490, 342], [565, 342], [610, 342], [648, 287], [627, 211], [568, 194], [554, 116], [490, 93], [432, 138], [321, 217], [221, 307], [128, 333], [65, 279], [88, 209], [151, 196], [167, 131], [230, 137], [321, 217], [344, 302], [374, 342]]
     },
+    speed: {
+      distance: 1500,
+      points: [[332, 326], [438, 326], [514, 326], [581, 311], [628, 272], [648, 220], [628, 168], [581, 129], [514, 114], [412, 114], [310, 114], [206, 114], [139, 129], [92, 168], [72, 220], [92, 272], [139, 311], [206, 326], [268, 326]]
+    },
     mountain: {
       distance: 700,
       points: [[158, 314], [227, 311], [322, 269], [251, 233], [119, 222], [90, 183], [187, 164], [238, 106], [332, 147], [392, 75], [476, 57], [552, 102], [598, 181], [548, 243], [610, 317], [557, 365], [488, 326], [417, 376], [338, 338], [259, 388], [177, 382], [115, 371]]
@@ -461,6 +465,13 @@
     [tunnelTo, "tunnel"],
     [fractionOf("mountain", 15), "curve"],
     [1, "curve"]
+  ];
+  profiles2.speed.sections = [
+    [fractionOf("speed", 2), "straight"],
+    [fractionOf("speed", 8), "sweeper"],
+    [fractionOf("speed", 11), "straight"],
+    [fractionOf("speed", 17), "sweeper"],
+    [1, "straight"]
   ];
   var crossingRoadX = 193;
   var townRiver = [508, 571];
@@ -603,8 +614,22 @@
       polygon(ctx, "#a3aea0", [[x - size * 0.7, y - 7], [x - 4, y - 16], [x + size * 0.58, y - 10], [x + 5, y + 1]]);
     }
   }
+  function speedScenery(ctx) {
+    ctx.fillStyle = "#ceded0";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#b9d3ce";
+    ctx.fillRect(0, 0, width, 75);
+    polygon(ctx, "#adc9ac", [[0, 65], [113, 49], [258, 68], [435, 52], [594, 69], [720, 47], [720, 89], [0, 89]]);
+    round(ctx, 164, 153, 392, 134, 65, "#b5cca6");
+    for (let column = 0; column < 8; column++) {
+      const x = 196 + column * 44;
+      ctx.fillStyle = column % 2 ? "#c0d4ad" : "#afc9a1";
+      ctx.fillRect(x, 199, 34, 49);
+    }
+  }
   function scenery(ctx, course, seconds) {
     if (course === "town") city(ctx, seconds);
+    else if (course === "speed") speedScenery(ctx);
     else hills(ctx);
   }
   function trace(ctx, course, offset, start = 0, end = 1) {
@@ -697,7 +722,7 @@
         ctx.stroke();
       }
     }
-    const crossings = course === "mountain" ? [mountainCrossing] : roadIntersections();
+    const crossings = course === "mountain" ? [mountainCrossing] : course === "town" ? roadIntersections() : [];
     for (const crossing of crossings) drawCrossing(ctx, course, crossing, offsets.at(-1) + 15);
     drawStartFinish(ctx, course, count);
     for (const [i, lane] of lanes2.entries()) {
@@ -749,8 +774,8 @@
       }
     }
     ctx.restore();
-    const labelX = course === "town" ? x : 114;
-    const labelY = y + (course === "town" ? 48 : 105);
+    const labelX = course === "mountain" ? 114 : x;
+    const labelY = y + (course === "mountain" ? 105 : 48);
     ctx.fillStyle = "#233a33";
     ctx.fillRect(labelX - 94, labelY - 14, 188, 28);
     ctx.fillStyle = "#fff9e7";
@@ -2442,10 +2467,21 @@
       });
       return lane;
     });
-    $("race-course").setAttribute("aria-label", terrain === "town" ? "\u753A\u30B3\u30FC\u30B9\u3002\u9577\u3044\u76F4\u7DDA\u3001\u7ACB\u4F53\u4EA4\u5DEE\u3001\u5927\u304D\u306A\u9AD8\u901F\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468" : "\u5C71\u30B3\u30FC\u30B9\u3002\u5C71\u3092\u767B\u308A\u3001\u30C8\u30F3\u30CD\u30EB\u3092\u629C\u3051\u3066\u3001\u7530\u3093\u307C\u306E\u305D\u3070\u306E\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468");
+    $("race-course").setAttribute("aria-label", terrain === "speed" ? "スピードコース。長い直線とゆるいカーブを通って一周" : terrain === "town" ? "\u753A\u30B3\u30FC\u30B9\u3002\u9577\u3044\u76F4\u7DDA\u3001\u7ACB\u4F53\u4EA4\u5DEE\u3001\u5927\u304D\u306A\u9AD8\u901F\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468" : "\u5C71\u30B3\u30FC\u30B9\u3002\u5C71\u3092\u767B\u308A\u3001\u30C8\u30F3\u30CD\u30EB\u3092\u629C\u3051\u3066\u3001\u7530\u3093\u307C\u306E\u305D\u3070\u306E\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468");
     paintRace(terrain, [], 0);
   }
-  $("courses").onchange = renderRace;
+  const courses = $("courses");
+  if (!courses.querySelector('[name="terrain"][value="speed"]')) {
+    const speedChoice = make("label");
+    const speedInput = make("input");
+    speedInput.type = "radio";
+    speedInput.name = "terrain";
+    speedInput.value = "speed";
+    speedChoice.append(speedInput, make("span", "スピードコース"));
+    courses.append(speedChoice);
+  }
+  courses.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+  courses.onchange = renderRace;
   $("start").onclick = () => {
     if (lanes.length < 2 || $("start").disabled) return;
     const terrain = selectedTerrain();
