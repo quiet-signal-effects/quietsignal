@@ -372,7 +372,15 @@
     },
     speed: {
       distance: 1500,
-      points: [[332, 326], [438, 326], [514, 326], [581, 311], [628, 272], [648, 220], [628, 168], [581, 129], [514, 114], [412, 114], [310, 114], [206, 114], [139, 129], [92, 168], [72, 220], [92, 272], [139, 311], [206, 326], [268, 326]]
+      laps: 3,
+      points: [
+        [277, 74], [447, 74], [578, 82], [640, 108], [657, 148],
+        [651, 277], [640, 369], [601, 398], [519, 398], [301, 393],
+        [69, 389], [51, 357], [59, 322], [108, 280], [158, 238],
+        [211, 194], [270, 157], [431, 157], [552, 163], [599, 199],
+        [607, 235], [591, 319], [550, 352], [459, 326], [322, 286],
+        [158, 238], [71, 213], [48, 189], [61, 153], [102, 85], [145, 74]
+      ]
     },
     mountain: {
       distance: 700,
@@ -404,16 +412,19 @@
   }
   var step = 0.025;
   function simulateRace(train, course) {
-    const { sections, distance } = profiles2[course];
+    const { sections, distance, laps = 1 } = profiles2[course];
+    const raceDistance = distance * laps;
     const samples = [0];
     let position = 0, speed = 0, segment = 0;
-    while (position < distance) {
-      if (position >= sections[segment][0] * distance && segment < sections.length - 1) segment++;
+    while (position < raceDistance) {
+      const lapFraction = position % distance / distance;
+      if (lapFraction < sections[Math.max(0, segment - 1)][0] && segment > 0) segment = 0;
+      while (segment < sections.length - 1 && lapFraction >= sections[segment][0]) segment++;
       const [acceleration, limit] = performanceFor(train, sections[segment][1]);
       const nextSpeed = speed > limit ? Math.max(limit, speed - 13 * step) : Math.min(limit, speed + acceleration * step);
       position += (speed + nextSpeed) * step / 2;
       speed = nextSpeed;
-      samples.push(position / distance);
+      samples.push(position / raceDistance);
     }
     const i = samples.length - 1;
     const time = step * (i - 1 + (1 - samples[i - 1]) / (samples[i] - samples[i - 1]));
@@ -468,11 +479,21 @@
   ];
   profiles2.speed.sections = [
     [fractionOf("speed", 2), "straight"],
+    [fractionOf("speed", 5), "sweeper"],
+    [fractionOf("speed", 6), "straight"],
     [fractionOf("speed", 8), "sweeper"],
-    [fractionOf("speed", 11), "straight"],
+    [fractionOf("speed", 10), "straight"],
+    [fractionOf("speed", 12), "sweeper"],
+    [fractionOf("speed", 15), "straight"],
     [fractionOf("speed", 17), "sweeper"],
+    [fractionOf("speed", 18), "straight"],
+    [fractionOf("speed", 23), "sweeper"],
+    [fractionOf("speed", 26), "straight"],
+    [fractionOf("speed", 30), "sweeper"],
     [1, "straight"]
   ];
+  var speedUnderpass = fractionOf("speed", 14);
+  var speedUpperCrossing = fractionOf("speed", 25);
   var crossingRoadX = 193;
   var townRiver = [508, 571];
   function coursePoint(course, fraction, offset = 0) {
@@ -615,16 +636,22 @@
     }
   }
   function speedScenery(ctx) {
-    ctx.fillStyle = "#ceded0";
+    ctx.fillStyle = "#c9dac5";
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = "#b9d3ce";
-    ctx.fillRect(0, 0, width, 75);
-    polygon(ctx, "#adc9ac", [[0, 65], [113, 49], [258, 68], [435, 52], [594, 69], [720, 47], [720, 89], [0, 89]]);
-    round(ctx, 164, 153, 392, 134, 65, "#b5cca6");
-    for (let column = 0; column < 8; column++) {
-      const x = 196 + column * 44;
-      ctx.fillStyle = column % 2 ? "#c0d4ad" : "#afc9a1";
-      ctx.fillRect(x, 199, 34, 49);
+    const tops = ["#54748f", "#ab5b49", "#dcb05d", "#f3e9d3", "#527e65", "#73556e"];
+    for (const [x, y, columns, rows] of [[217, 8, 28, 4], [286, 95, 22, 3], [249, 407, 28, 3]]) {
+      const standWidth = columns * 10 + 10;
+      round(ctx, x - 5, y - 3, standWidth, rows * 8 + 8, 4, "#7f8679");
+      for (let row = 0; row < rows; row++) {
+        ctx.fillStyle = row % 2 ? "#c4c2ab" : "#e8dfca";
+        ctx.fillRect(x, y + row * 8, standWidth - 10, 6);
+        for (let seat = 0; seat < columns; seat++) {
+          const seatX = x + seat * 10 + 4;
+          const seatY = y + row * 8;
+          oval(ctx, seatX, seatY + 3.4, 2.6, 2.1, tops[(seat * 5 + row * 3) % tops.length]);
+          oval(ctx, seatX, seatY + 0.8, 1.55, 1.55, seat % 3 ? "#d7ad88" : "#f0ceab");
+        }
+      }
     }
   }
   function scenery(ctx, course, seconds) {
@@ -656,17 +683,33 @@
       car(ctx, 0, 36 + Math.sin(seconds) * 8, -Math.PI / 2, "#e6ac60");
       ctx.restore();
     }
-    for (const offset of offsets) {
-      trace(ctx, course, offset);
-      ctx.strokeStyle = "#ae9d7f";
-      ctx.lineWidth = 11;
+    const tracks = (from, to) => {
+      for (const offset of offsets) {
+        trace(ctx, course, offset, from, to);
+        for (const [color, stroke] of [["#ae9d7f", 11], ["#4c544a", 5], ["#e9d6ba", 2]]) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = stroke;
+          ctx.stroke();
+        }
+      }
+    };
+    const underpassHalf = 0.012 + count * 0.0035;
+    if (course === "speed") {
+      const lower = coursePoint(course, speedUnderpass);
+      ctx.save();
+      ctx.translate(lower.x, lower.y);
+      ctx.rotate(lower.angle);
+      round(ctx, -54, -count * 8 - 6, 108, count * 16 + 12, 6, "#393f37");
+      ctx.restore();
+      tracks(0, speedUnderpass - underpassHalf);
+      tracks(speedUnderpass + underpassHalf, 1);
+      trace(ctx, course, 0, speedUpperCrossing - 0.024, speedUpperCrossing + 0.024);
+      ctx.lineWidth = count * 15 + 7;
+      ctx.strokeStyle = "#bfb597";
       ctx.stroke();
-      ctx.strokeStyle = "#4c544a";
-      ctx.lineWidth = 5;
-      ctx.stroke();
-      ctx.strokeStyle = "#e9d6ba";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      tracks(speedUpperCrossing - 0.025, speedUpperCrossing + 0.025);
+    } else {
+      tracks(0, 1);
     }
     if (course === "town") {
       const intervals = [];
@@ -726,7 +769,8 @@
     for (const crossing of crossings) drawCrossing(ctx, course, crossing, offsets.at(-1) + 15);
     drawStartFinish(ctx, course, count);
     for (const [i, lane] of lanes2.entries()) {
-      const p = positions[i] ?? 0;
+      const p = (positions[i] ?? 0) * (profiles2[course].laps ?? 1) % 1;
+      if (course === "speed" && Math.abs(p - speedUnderpass) < underpassHalf) continue;
       if (course === "mountain" && p >= tunnelFrom && p <= tunnelTo || course === "town" && Math.abs(p - underpass) < 0.028) continue;
       const { x, y, angle } = coursePoint(course, p, offsets[i]);
       const leftward = Math.cos(angle) < 0;
@@ -2436,6 +2480,8 @@
     $("edit-lineup").hidden = lineup.size >= 2;
   }
   var selectedTerrain = () => document.querySelector("[name=terrain]:checked").value;
+  const raceIntro = $("race").querySelector(".page-title p");
+  const raceIntroText = raceIntro?.textContent;
   function paintRace(terrain, positions, seconds = raceSceneryTime) {
     racePositions = positions;
     raceSceneryTime = seconds;
@@ -2450,6 +2496,7 @@
     $("start-label").textContent = "\u30B9\u30BF\u30FC\u30C8";
     $("race-status").textContent = lineup.size < 2 ? "\u56F3\u9451\u30672\u301C4\u8ECA\u4E21\u3092\u9078\u3076\u3068\u51FA\u8D70\u3067\u304D\u307E\u3059\u3002" : "\u30B9\u30BF\u30FC\u30C8\u3092\u62BC\u3057\u3066\u51FA\u767A\uFF01";
     const terrain = selectedTerrain();
+    if (raceIntro) raceIntro.textContent = terrain === "speed" ? "観客席のあるサーキットで3周勝負！" : raceIntroText;
     lanes = [...lineup].map((id, index) => {
       const train = byId.get(id);
       const lane = { train, sprite: trainArt(id) };
@@ -2467,7 +2514,7 @@
       });
       return lane;
     });
-    $("race-course").setAttribute("aria-label", terrain === "speed" ? "スピードコース。長い直線とゆるいカーブを通って一周" : terrain === "town" ? "\u753A\u30B3\u30FC\u30B9\u3002\u9577\u3044\u76F4\u7DDA\u3001\u7ACB\u4F53\u4EA4\u5DEE\u3001\u5927\u304D\u306A\u9AD8\u901F\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468" : "\u5C71\u30B3\u30FC\u30B9\u3002\u5C71\u3092\u767B\u308A\u3001\u30C8\u30F3\u30CD\u30EB\u3092\u629C\u3051\u3066\u3001\u7530\u3093\u307C\u306E\u305D\u3070\u306E\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468");
+    $("race-course").setAttribute("aria-label", terrain === "speed" ? "スピードコース。立体交差と観客席のあるサーキットを3周" : terrain === "town" ? "\u753A\u30B3\u30FC\u30B9\u3002\u9577\u3044\u76F4\u7DDA\u3001\u7ACB\u4F53\u4EA4\u5DEE\u3001\u5927\u304D\u306A\u9AD8\u901F\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468" : "\u5C71\u30B3\u30FC\u30B9\u3002\u5C71\u3092\u767B\u308A\u3001\u30C8\u30F3\u30CD\u30EB\u3092\u629C\u3051\u3066\u3001\u7530\u3093\u307C\u306E\u305D\u3070\u306E\u30AB\u30FC\u30D6\u3092\u901A\u3063\u3066\u4E00\u5468");
     paintRace(terrain, [], 0);
   }
   const courses = $("courses");
@@ -2499,7 +2546,8 @@
     const start = performance.now();
     if ($("race-audio").checked) stopSignal = startRaceSound();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const playback = Math.max(1, duration / 9);
+    const lapCount = profiles2[terrain].laps ?? 1;
+    const playback = Math.max(1, duration / (lapCount === 1 ? 9 : 18));
     function tick(now) {
       const elapsed = (now - start) / 1e3;
       if (elapsed < 3) {
@@ -2523,7 +2571,9 @@
           $("results").scrollIntoView({ block: "nearest" });
           return;
         }
-        const message = elapsed < 4 ? "\u30C9\u30F3\uFF01" : "\u30EC\u30FC\u30B9\u4E2D";
+        const leaderProgress = Math.max(...runs.map((run) => run.positionAt(time)));
+        const currentLap = Math.min(lapCount, 1 + Math.floor(leaderProgress * lapCount));
+        const message = lapCount > 1 ? currentLap + " / " + lapCount + " 周目" : elapsed < 4 ? "ドン！" : "レース中";
         if ($("race-status").textContent !== message) $("race-status").textContent = message;
       }
       raceFrame = requestAnimationFrame(tick);
