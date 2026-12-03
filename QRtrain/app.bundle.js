@@ -2449,6 +2449,40 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopCamera();
   });
+  const trainDetailDialog = make("dialog");
+  trainDetailDialog.setAttribute("aria-labelledby", "train-detail-title");
+  Object.assign(trainDetailDialog.style, { maxWidth: "610px", maxHeight: "90dvh", overflowY: "auto" });
+  document.body.append(trainDetailDialog);
+  function openTrainDetail(train) {
+    const heading = make("h2", train.name);
+    heading.id = "train-detail-title";
+    const art = collectionArt(train);
+    art.style.width = "min(100%, 480px)";
+    art.style.margin = "0 auto";
+    const copy = make("div");
+    copy.style.padding = "1rem";
+    const list = make("dl");
+    Object.assign(list.style, { display: "grid", gridTemplateColumns: "max-content 1fr", textAlign: "left", columnGap: "1rem", rowGap: "0.45rem" });
+    for (const [label, value] of [
+      ["図鑑番号", catalogNumber(train)], ["会社・形式", train.company], ["種類", train.type],
+      ["状態", train.status], ["レースの得意区間", specialty(train)],
+      ["加速", String(Number(train.a.toFixed(2)))], ["最高速", String(Number(train.v.toFixed(2)))]
+    ]) {
+      const entry = make("dd", value);
+      entry.style.margin = "0";
+      list.append(make("dt", label), entry);
+    }
+    const close = make("button", "とじる");
+    close.type = "button";
+    close.className = "secondary";
+    close.onclick = () => trainDetailDialog.close();
+    const actions = make("div");
+    actions.className = "dialog-actions";
+    actions.append(close);
+    copy.append(heading, list, make("small", "加速と最高速はゲーム内の基礎値です。"), actions);
+    trainDetailDialog.replaceChildren(art, copy);
+    trainDetailDialog.showModal();
+  }
   function renderCollection() {
     $("cards").replaceChildren();
     const filter = $("collection-filter").value;
@@ -2520,7 +2554,21 @@
         };
       }
       card.append(art, copy);
-      $("cards").append(card);
+      const entry = make("div");
+      Object.assign(entry.style, { display: "grid", gridTemplateRows: "1fr auto", minWidth: "0" });
+      entry.append(card);
+      if (showDetails) {
+        const zoom = make("button", "拡大");
+        zoom.type = "button";
+        zoom.className = "link-button";
+        zoom.style.justifySelf = "end";
+        zoom.style.paddingInline = "0.8rem";
+        zoom.setAttribute("aria-label", train.name + "を拡大");
+        zoom.setAttribute("aria-haspopup", "dialog");
+        zoom.onclick = () => openTrainDetail(train);
+        entry.append(zoom);
+      }
+      $("cards").append(entry);
     }
     $("selection").textContent = lineup.size ? lineup.size + "\u8ECA\u4E21\u3092\u9078\u629E\u4E2D\uFF082\u301C4\u8ECA\u4E21\uFF09" : "\u767A\u898B\u3057\u305F\u8ECA\u4E21\u304B\u30892\u301C4\u8ECA\u4E21\u3092\u9078\u307C\u3046\u3002";
     $("to-race").disabled = lineup.size < 2;
