@@ -635,9 +635,61 @@
       polygon(ctx, "#a3aea0", [[x - size * 0.7, y - 7], [x - 4, y - 16], [x + size * 0.58, y - 10], [x + 5, y + 1]]);
     }
   }
+  var speedCanvasHeight = 505;
   function speedScenery(ctx) {
-    ctx.fillStyle = "#c9dac5";
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#d5e7df";
+    ctx.fillRect(0, 0, width, speedCanvasHeight);
+    polygon(ctx, "#91a9b6", [[0, 82], [52, 60], [106, 11], [127, 12], [160, 46], [222, 82]]);
+    polygon(ctx, "#f8f7ee", [[70, 45], [106, 11], [127, 12], [149, 34], [132, 31], [122, 39], [108, 32], [98, 43], [89, 36]]);
+    polygon(ctx, "#b6cbb0", [[0, 68], [65, 76], [122, 68], [178, 76], [280, 68], [436, 76], [560, 73], [720, 80], [720, 447], [0, 448]]);
+    ctx.fillStyle = "#73b6c2";
+    ctx.fillRect(0, 452, width, speedCanvasHeight - 452);
+    polygon(ctx, "#ead8ad", [[0, 445], [109, 447], [250, 441], [386, 445], [539, 434], [720, 441], [720, 451], [552, 449], [387, 455], [260, 453], [131, 458], [0, 455]]);
+    ctx.fillStyle = "#73b6c2";
+    ctx.fillRect(130, 456, 590, 49);
+    for (const [x, y, sail] of [[67, 480, "#f5dba3"], [267, 476, "#f8f6e8"], [468, 491, "#eac1a7"], [641, 473, "#f8f6e8"]]) {
+      round(ctx, x - 28, y + 4, 49, 2, 1, "#a3d2d5");
+      polygon(ctx, "#556d71", [[x - 16, y], [x + 16, y], [x + 11, y + 6], [x - 10, y + 6]]);
+      polygon(ctx, sail, [[x - 2, y - 22], [x - 2, y - 2], [x - 15, y - 2]]);
+      polygon(ctx, "#fffdf1", [[x + 1, y - 24], [x + 14, y - 2], [x + 1, y - 2]]);
+    }
+    ctx.save();
+    ctx.translate(672, 52);
+    polygon(ctx, "#8d8784", [[-4, 0], [-16, 44], [-10, 44], [0, 11], [10, 44], [16, 44], [4, 0]]);
+    ctx.strokeStyle = "#899096";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 33, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let index = 0; index < 8; index++) {
+      const angle = index * Math.PI / 4;
+      const x = Math.cos(angle) * 33, y = Math.sin(angle) * 33;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      round(ctx, x - 4, y - 2, 8, 7, 2, ["#cc8f7b", "#e5ba73", "#87a9a2"][index % 3]);
+    }
+    ctx.restore();
+    round(ctx, 287, 186, 174, 64, 5, "#aeb7a9");
+    round(ctx, 301, 193, 146, 45, 3, "#ebe1cc");
+    round(ctx, 297, 190, 154, 14, 3, "#859fa1");
+    for (let x = 308; x <= 423; x += 23) round(ctx, x, 211, 16, 20, 2, "#5c7377");
+    round(ctx, 351, 178, 46, 17, 3, "#566e74");
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff6df";
+    ctx.fillText("ピット", 374, 187);
+    const flowerColors = ["#d78687", "#f2d47c", "#f6eee5", "#a894b4"];
+    for (const [x, y] of [[40, 106], [196, 126], [230, 353], [476, 279], [685, 285], [148, 420], [577, 421]]) {
+      oval(ctx, x + 10, y + 4, 15, 7, "#91ac81");
+      for (let i = 0; i < 7; i++) {
+        const px = x + i * 3.5, py = y + (i * 7 % 9);
+        oval(ctx, px, py, 2.65, 2.3, flowerColors[i % flowerColors.length]);
+        oval(ctx, px, py, 0.9, 0.9, "#b88a54");
+      }
+    }
     const tops = ["#54748f", "#ab5b49", "#dcb05d", "#f3e9d3", "#527e65", "#73556e"];
     for (const [x, y, columns, rows] of [[217, 8, 28, 4], [286, 95, 22, 3], [249, 407, 28, 3]]) {
       const standWidth = columns * 10 + 10;
@@ -693,23 +745,14 @@
         }
       }
     };
-    const underpassHalf = 0.012 + count * 0.0035;
+    const underpassHalf = 0.007 + count * 0.0025;
+    tracks(0, 1);
     if (course === "speed") {
-      const lower = coursePoint(course, speedUnderpass);
-      ctx.save();
-      ctx.translate(lower.x, lower.y);
-      ctx.rotate(lower.angle);
-      round(ctx, -54, -count * 8 - 6, 108, count * 16 + 12, 6, "#393f37");
-      ctx.restore();
-      tracks(0, speedUnderpass - underpassHalf);
-      tracks(speedUnderpass + underpassHalf, 1);
-      trace(ctx, course, 0, speedUpperCrossing - 0.024, speedUpperCrossing + 0.024);
-      ctx.lineWidth = count * 15 + 7;
-      ctx.strokeStyle = "#bfb597";
+      trace(ctx, course, 0, speedUpperCrossing - 0.021, speedUpperCrossing + 0.021);
+      ctx.lineWidth = count * 15 + 4;
+      ctx.strokeStyle = "#c2b69c";
       ctx.stroke();
-      tracks(speedUpperCrossing - 0.025, speedUpperCrossing + 0.025);
-    } else {
-      tracks(0, 1);
+      tracks(speedUpperCrossing - 0.024, speedUpperCrossing + 0.024);
     }
     if (course === "town") {
       const intervals = [];
@@ -757,7 +800,7 @@
         ctx.strokeStyle = "#e9d6ba";
         ctx.stroke();
       }
-    } else {
+    } else if (course === "mountain") {
       for (const [stroke, color] of [[count * 15 + 22, "#657956"], [count * 15 + 5, "#425b4c"]]) {
         trace(ctx, course, 0, tunnelFrom, tunnelTo);
         ctx.lineWidth = stroke;
@@ -1511,9 +1554,9 @@
     }
     document.addEventListener("keydown", (event) => {
       const vector = arrowDirections.get(event.key);
-      if (!vector || phase !== "choosing" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.("input, select, textarea, [contenteditable]")) return;
+      if (!vector || phase === "idle" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest?.("input, select, textarea, [contenteditable]")) return;
       event.preventDefault();
-      if (event.repeat) return;
+      if (phase !== "choosing" || event.repeat) return;
       const origin = stations[location2];
       let best = -1, alignment = 0.2;
       for (const [id, station] of stations.entries()) {
@@ -2486,6 +2529,8 @@
     racePositions = positions;
     raceSceneryTime = seconds;
     const canvas = $("race-course");
+    const courseHeight = terrain === "speed" ? speedCanvasHeight : height;
+    if (canvas.height !== courseHeight) canvas.height = courseHeight;
     drawRaceCourse(canvas.getContext("2d"), terrain, lanes, positions, seconds);
   }
   function renderRace() {
