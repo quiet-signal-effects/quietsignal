@@ -1899,88 +1899,112 @@
   }
   var discoveryWeather;
   function clearDiscoveryLightning() {
-    discoveryWeather?.layer.remove();
-    discoveryWeather?.reveal.cancel();
+    if (!discoveryWeather) return;
+    const { layer, portrait, visibility, frame, timeout } = discoveryWeather;
     discoveryWeather = undefined;
+    cancelAnimationFrame(frame);
+    window.clearTimeout(timeout);
+    layer.remove();
+    portrait.style.visibility = visibility;
   }
   function playDiscoveryLightning(stage, portrait, profile) {
     clearDiscoveryLightning();
-    if (profile !== "bullet" && profile !== "maglev" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const svg = (tag, attributes) => {
-      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-      return node;
-    };
-    const layer = svg("svg", { viewBox: "0 0 640 360", preserveAspectRatio: "none", "aria-hidden": "true" });
+    if (!["bullet", "maglev", "highSpeed"].includes(profile)) return;
+    const layer = document.createElement("canvas");
+    const ctx = layer.getContext("2d");
+    if (!ctx) return;
+    layer.width = 1280;
+    layer.height = 720;
+    layer.setAttribute("aria-hidden", "true");
+    layer.setAttribute("data-discovery-weather", "");
     Object.assign(layer.style, {
-      position: "absolute", inset: "0", width: "100%", height: "100%",
-      pointerEvents: "none", zIndex: "4", overflow: "hidden"
+      display: "block", position: "absolute", inset: "0", width: "100%", height: "100%",
+      maxWidth: "none", maxHeight: "none", pointerEvents: "none", zIndex: "10"
     });
-    const haze = svg("radialGradient", { id: "discovery-smoke" });
-    for (const [offset, color, opacity] of [["0%", "#fffaf0", "0.99"], ["62%", "#ede7db", "0.91"], ["100%", "#bbb4aa", "0"]]) {
-      haze.append(svg("stop", { offset, "stop-color": color, "stop-opacity": opacity }));
-    }
-    const definitions = svg("defs", {});
-    definitions.append(haze);
-    layer.append(definitions);
-
-    const boltShape = "M54 0 7 83 37 75 3 161 89 68 53 75 83 23 53 38Z";
-    for (const [index, transform] of ["translate(24 20) rotate(8 45 80)", "translate(616 20) scale(-1 1) rotate(8 45 80)"].entries()) {
-      const bolt = svg("path", { d: boltShape, transform, fill: "#ffcf28" });
-      bolt.style.filter = "drop-shadow(0 0 5px #f0b83899)";
-      layer.append(bolt);
-      bolt.animate([
-        { opacity: 0, clipPath: "inset(0 0 100% 0)" },
-        { opacity: 1, clipPath: "inset(0)", offset: 0.22 },
-        { opacity: 0.7, clipPath: "inset(0)", offset: 0.58 },
-        { opacity: 0, clipPath: "inset(0)" }
-      ], { duration: 630, delay: 80 + index * 220, fill: "both" });
-    }
-
-    for (const [index, path] of [
-      "M-16 142 C52 142 104 147 173 136 C244 124 273 82 238 75 C202 68 181 111 212 127 C281 164 453 112 656 125",
-      "M-16 188 C78 194 167 203 253 181 C313 166 361 136 341 118 C317 97 277 137 304 160 C368 214 508 160 656 163",
-      "M-12 213 C122 230 226 220 315 204 C432 182 545 188 655 183"
-    ].entries()) {
-      const wind = svg("path", {
-        d: path, fill: "none", stroke: "#211e19", "stroke-width": index === 2 ? 2 : 4,
-        "stroke-linecap": "round", pathLength: 1
-      });
-      wind.style.strokeDasharray = "0.72 1";
-      layer.append(wind);
-      wind.animate([
-        { opacity: 0, strokeDashoffset: 0.74 },
-        { opacity: 0.72, strokeDashoffset: 0.26, offset: 0.28 },
-        { opacity: 0.64, strokeDashoffset: -0.12, offset: 0.58 },
-        { opacity: 0, strokeDashoffset: -0.95 }
-      ], { duration: 1010, delay: 930 + index * 90, fill: "both" });
-    }
-
-    for (const [index, [cx, cy, rx, ry]] of [
-      [82, 263, 102, 67], [175, 229, 120, 80], [269, 247, 125, 91],
-      [365, 220, 133, 88], [476, 243, 115, 79], [560, 264, 105, 63],
-      [310, 290, 170, 65]
-    ].entries()) {
-      const puff = svg("ellipse", { cx, cy, rx, ry, fill: "url(#discovery-smoke)" });
-      puff.style.transformBox = "fill-box";
-      puff.style.transformOrigin = "center";
-      layer.append(puff);
-      const drift = (index - 3) * 20;
-      puff.animate([
-        { opacity: 0, transform: "translate(0, 36px) scale(0.45)" },
-        { opacity: 0.98, transform: "translate(0, 0) scale(1)", offset: 0.42 },
-        { opacity: 0, transform: "translate(" + drift + "px, -25px) scale(1.18)" }
-      ], { duration: 1560, delay: 2140 + index * 53, fill: "both" });
-    }
+    if (getComputedStyle(stage).display === "contents") stage.style.display = "block";
     if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
     stage.append(layer);
-    const reveal = portrait.animate([
-      { opacity: 0 }, { opacity: 1 }
-    ], { duration: 670, delay: 2890, fill: "both", easing: "ease-out" });
-    discoveryWeather = { layer, reveal };
-    window.setTimeout(() => {
-      if (discoveryWeather?.layer === layer) clearDiscoveryLightning();
-    }, 4200);
+    const state = { layer, portrait, visibility: portrait.style.visibility };
+    discoveryWeather = state;
+    portrait.style.visibility = "hidden";
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bolt = new Path2D("M55 0 8 86 39 77 7 160 94 68 55 77 81 28 52 40Z");
+    const gusts = [
+      new Path2D("M-25 134 C62 142 125 144 198 133 C270 122 289 77 248 76 C215 75 195 110 220 128 C278 169 432 115 675 121"),
+      new Path2D("M-25 181 C105 190 216 198 287 172 C353 148 363 105 328 109 C303 113 291 143 312 159 C378 207 501 162 674 153"),
+      new Path2D("M-25 216 C124 234 237 218 324 202 C432 182 569 193 674 181")
+    ];
+    const smoke = [[82, 262, 88], [175, 222, 111], [271, 248, 122], [367, 212, 108], [476, 235, 115], [563, 262, 95], [320, 291, 137]];
+    const started = performance.now();
+    const clamp = (value) => Math.min(1, Math.max(0, value));
+    function draw(now) {
+      if (discoveryWeather !== state) return;
+      const time = now - started;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, 640, 360);
+
+      for (const [index, x] of [23, 617].entries()) {
+        const progress = (time - 55 - index * 170) / 915;
+        if (progress < 0 || progress >= 1) continue;
+        ctx.save();
+        ctx.translate(x, 17);
+        ctx.scale(index === 0 ? 1 : -1, 1);
+        if (!reduced) {
+          ctx.beginPath();
+          ctx.rect(-5, 0, 105, 165 * clamp(progress / 0.23));
+          ctx.clip();
+        }
+        ctx.globalAlpha = clamp(1 - (progress - 0.63) / 0.37);
+        ctx.shadowColor = "#efd06a";
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "#ffd02c";
+        ctx.fill(bolt);
+        ctx.restore();
+      }
+
+      for (const [index, gust] of gusts.entries()) {
+        const progress = (time - 1150 - index * 95) / 940;
+        if (progress < 0 || progress >= 1) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.min(clamp(progress * 5), clamp((1 - progress) * 5)) * 0.88;
+        ctx.strokeStyle = "#251e17";
+        ctx.lineWidth = index === 2 ? 3 : 5;
+        ctx.lineCap = "round";
+        if (!reduced) {
+          ctx.beginPath();
+          ctx.rect(640 * progress - 330, 0, 415, 360);
+          ctx.clip();
+        }
+        ctx.stroke(gust);
+        ctx.restore();
+      }
+
+      for (const [index, [x, y, size]] of smoke.entries()) {
+        const progress = (time - 2310 - index * 43) / 1530;
+        if (progress < 0 || progress >= 1) continue;
+        ctx.save();
+        const radius = reduced ? size : size * (0.45 + progress * 0.84);
+        const cx = reduced ? x : x + (index - 3) * progress * 12;
+        const cy = reduced ? y : y + 30 - 56 * progress;
+        ctx.globalAlpha = Math.min(clamp(progress * 3.5), clamp((1 - progress) * 2.3));
+        const haze = ctx.createRadialGradient(cx, cy, 4, cx, cy, radius);
+        haze.addColorStop(0, "#fffaf0");
+        haze.addColorStop(0.55, "#ebe2d4");
+        haze.addColorStop(1, "#cdc1ad00");
+        ctx.fillStyle = haze;
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
+
+      if (time >= 3070) portrait.style.visibility = state.visibility;
+      if (time >= 4200) clearDiscoveryLightning();
+      else state.frame = requestAnimationFrame(draw);
+    }
+    state.timeout = window.setTimeout(() => {
+      if (discoveryWeather === state) clearDiscoveryLightning();
+    }, 4300);
+    draw(started + 80);
   }
   function discover(payload) {
     if (payload.length === 0) {
@@ -2012,9 +2036,9 @@
     $("reveal-description").textContent = train.starter ? train.info : "";
     $("reveal-description").hidden = !train.starter;
     const discovery = $("discovery");
-    const weatherEffect = train.profile === "bullet" || train.profile === "maglev";
+    const weatherEffect = ["bullet", "maglev", "highSpeed"].includes(train.profile);
     if (weatherEffect) delete discovery.dataset.effect;
-    else discovery.dataset.effect = train.profile === "highSpeed" ? "bullet" : train.profile;
+    else discovery.dataset.effect = train.profile;
     const stage = $("reveal-art");
     const portrait = collectionArt(train);
     stage.replaceChildren(portrait);
