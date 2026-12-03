@@ -1918,50 +1918,62 @@
     const sparkColor = maglev ? "#dfd5ff" : "#ffdc78";
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gustPaths = [
-      "M-24 254 C44 260 111 207 113 163 C115 123 77 117 65 145 C51 178 95 191 131 176 C168 161 194 136 219 100",
-      "M-24 282 C45 285 69 262 98 235",
-      "M662 124 C594 117 534 158 529 198 C524 238 552 256 572 230 C594 200 554 176 519 193 C482 210 453 236 426 271",
-      "M657 103 C605 100 566 120 538 143"
+      "M-5 194 C37 195 78 202 106 189 C133 177 134 154 114 153 C95 151 87 170 99 182 C119 201 169 192 207 176",
+      "M8 211 C47 210 76 217 107 208 C134 200 143 198 158 198",
+      "M-3 257 C55 249 126 253 161 266 C191 278 211 258 196 242 C184 231 162 243 169 258 C180 279 231 274 266 260",
+      "M12 273 C74 270 115 272 157 283 C182 289 211 288 231 282"
     ];
     for (const [index, shape] of gustPaths.entries()) {
       const gust = document.createElementNS(namespace, "path");
       gust.setAttribute("d", shape);
       gust.setAttribute("fill", "none");
-      gust.setAttribute("stroke", "#dffaff");
-      gust.setAttribute("stroke-width", index % 2 === 0 ? "4" : "2.5");
+      gust.setAttribute("stroke", "#292622");
+      gust.setAttribute("stroke-width", index % 2 === 0 ? "2.6" : "1.25");
       gust.setAttribute("stroke-linecap", "round");
       gust.setAttribute("pathLength", "1");
       gust.style.strokeDasharray = "1";
-      gust.style.filter = "drop-shadow(0 0 3px #398ab1)";
       layer.append(gust);
-      if (reducedMotion) gust.style.opacity = "0.65";
+      if (reducedMotion) gust.style.opacity = "0.43";
       else gust.animate([
         { opacity: 0, strokeDashoffset: 1 },
-        { opacity: 0.85, strokeDashoffset: 0.28, offset: 0.36 },
-        { opacity: 0.68, strokeDashoffset: 0, offset: 0.65 },
+        { opacity: 0.59, strokeDashoffset: 0.28, offset: 0.36 },
+        { opacity: 0.46, strokeDashoffset: 0, offset: 0.65 },
         { opacity: 0, strokeDashoffset: -0.35 }
       ], { duration: 1900, delay: [70, 250, 1280, 1450][index], fill: "both" });
     }
+    const gold = document.createElementNS(namespace, "linearGradient");
+    gold.id = "discovery-bolt-gold";
+    gold.setAttribute("x2", "80%");
+    gold.setAttribute("y2", "100%");
+    for (const [offset, color] of [["0%", "#f3de9d"], ["47%", "#d8b25a"], ["100%", "#ad7b38"]]) {
+      const stop = document.createElementNS(namespace, "stop");
+      stop.setAttribute("offset", offset);
+      stop.setAttribute("stop-color", color);
+      gold.append(stop);
+    }
+    const definitions = document.createElementNS(namespace, "defs");
+    definitions.append(gold);
+    layer.append(definitions);
     const boltPositions = [
-      "translate(37 22) rotate(-11) scale(0.96)",
-      "translate(530 38) rotate(12) scale(0.78)",
-      "translate(525 254) rotate(17) scale(0.75)"
+      "translate(66 41) rotate(24 32 50) scale(0.66)",
+      "translate(484 51) rotate(29 29 46) scale(0.60)",
+      "translate(489 246) rotate(25 28 43) scale(0.56)"
     ];
     for (const [index, transform] of boltPositions.entries()) {
       const bolt = document.createElementNS(namespace, "path");
       bolt.setAttribute("d", "M82 0 5 85 45 85 14 150 99 58 59 58 Z");
       bolt.setAttribute("transform", transform);
-      bolt.setAttribute("fill", "#ffcf14");
-      bolt.setAttribute("stroke", "#8b5710");
-      bolt.setAttribute("stroke-width", "2.6");
+      bolt.setAttribute("fill", "url(#discovery-bolt-gold)");
+      bolt.setAttribute("stroke", "#8e733e");
+      bolt.setAttribute("stroke-width", "1.25");
       bolt.setAttribute("stroke-linejoin", "round");
-      bolt.style.filter = "drop-shadow(0 0 5px #ffe273) drop-shadow(0 0 9px #ffb217)";
+      bolt.style.filter = "drop-shadow(1px 1px 1px #8c73434d)";
       layer.append(bolt);
-      if (reducedMotion) bolt.style.opacity = "0.78";
+      if (reducedMotion) bolt.style.opacity = "0.65";
       else bolt.animate([
         { opacity: 0 },
-        { opacity: 1, offset: 0.12 },
-        { opacity: 0.94, offset: 0.62 },
+        { opacity: 0.85, offset: 0.22 },
+        { opacity: 0.76, offset: 0.62 },
         { opacity: 0 }
       ], { duration: 840, delay: 360 + index * 830, fill: "both" });
     }
