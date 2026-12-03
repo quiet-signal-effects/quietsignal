@@ -700,7 +700,7 @@
       round(ctx, x, 43, 7, 7, 1, "#d5d2bc");
     }
     const tops = ["#54748f", "#ab5b49", "#dcb05d", "#f3e9d3", "#527e65", "#73556e"];
-    for (const [x, y, columns, rows] of [[217, 8, 28, 4], [286, 95, 22, 3], [249, 407, 28, 3]]) {
+    for (const [x, y, columns, rows] of [[217, 8, 28, 4], [286, 95, 22, 3]]) {
       const standWidth = columns * 10 + 10;
       round(ctx, x - 5, y - 3, standWidth, rows * 8 + 8, 4, "#7f8679");
       for (let row = 0; row < rows; row++) {
@@ -1097,11 +1097,50 @@
     if (!cache.has(train.id)) cache.set(train.id, prepare(train));
     return cache.get(train.id);
   }
-  async function prepare(train) {
-    const { file, crop } = portraitFor(train);
-    return cutoutPortrait(await loadSheet(file), crop);
+  var deliveryPortraits = new Map();
+  function deliveryPortrait(train) {
+    if (!deliveryPortraits.has(train.id)) deliveryPortraits.set(train.id, prepare(train, true));
+    return deliveryPortraits.get(train.id);
   }
-  function cutoutPortrait(image, crop) {
+  async function prepare(train, preservePaint = false) {
+    const { file, crop } = portraitFor(train);
+    return cutoutPortrait(await loadSheet(file), crop, preservePaint);
+  }
+  function portraitPaperColor(data, width, height) {
+    const samples = [];
+    function sample(x, y) {
+      const i = (y * width + x) * 4;
+      const [r, g, b, alpha] = data.subarray(i, i + 4);
+      if (alpha && r >= 224 && g >= 209 && b >= 181 && r >= g && g >= b && r - b <= 58) samples.push([r, g, b]);
+    }
+    for (let x = 0; x < width; x++) {
+      sample(x, 0);
+      sample(x, height - 1);
+    }
+    for (let y = 0; y < height; y++) {
+      sample(0, y);
+      sample(width - 1, y);
+    }
+    if (!samples.length) return null;
+    return [0, 1, 2].map((channel) => samples.map((sample) => sample[channel]).sort((a, b) => a - b)[Math.floor(samples.length / 2)]);
+  }
+  function restorePortraitPaint(data, width, height, removed) {
+    const rowLeft = Array(height).fill(width), rowRight = Array(height).fill(-1);
+    const colTop = Array(width).fill(height), colBottom = Array(width).fill(-1);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      if (!data[(y * width + x) * 4 + 3]) continue;
+      rowLeft[y] = Math.min(rowLeft[y], x);
+      rowRight[y] = Math.max(rowRight[y], x);
+      colTop[x] = Math.min(colTop[x], y);
+      colBottom[x] = Math.max(colBottom[x], y);
+    }
+    for (const index of removed) {
+      const x = index % width, y = Math.floor(index / width);
+      const withinRow = rowRight[y] === -1 || (x > rowLeft[y] && x < rowRight[y]);
+      if (withinRow && y > colTop[x] && y < colBottom[x]) data[index * 4 + 3] = 255;
+    }
+  }
+  function cutoutPortrait(image, crop, preservePaint = false) {
     const canvas = document.createElement("canvas");
     const width2 = canvas.width = 156;
     const height2 = canvas.height = Math.round(width2 * crop[3] / crop[2]);
@@ -1109,11 +1148,15 @@
     ctx.drawImage(image, ...crop, 0, 0, width2, height2);
     const pixels = ctx.getImageData(0, 0, width2, height2);
     const { data } = pixels;
+    const paper = preservePaint ? portraitPaperColor(data, width2, height2) : null;
     const queue = [];
     function remove(index) {
       if (data[index * 4 + 3] === 0) return;
       const [r, g, b] = data.subarray(index * 4, index * 4 + 3);
-      if (r < 204 || g < 188 || b < 164 || r - g > 32 || g - b > 35 || b > g + 9) return;
+      if (paper) {
+        const [pr, pg, pb] = paper;
+        if (Math.abs(r - pr) > 20 || Math.abs(g - pg) > 19 || Math.abs(b - pb) > 22 || Math.abs((r - b) - (pr - pb)) > 14) return;
+      } else if (r < 204 || g < 188 || b < 164 || r - g > 32 || g - b > 35 || b > g + 9) return;
       data[index * 4 + 3] = 0;
       queue.push(index);
     }
@@ -1132,6 +1175,7 @@
       if (index >= width2) remove(index - width2);
       if (index + width2 < width2 * height2) remove(index + width2);
     }
+    if (preservePaint) restorePortraitPaint(data, width2, height2, queue);
     ctx.putImageData(pixels, 0, 0);
     let left = width2, right = -1, top = height2, bottom = -1;
     for (let y = 0; y < height2; y++) for (let x = 0; x < width2; x++) {
@@ -1825,7 +1869,7 @@
         showSpeed();
       } else reset();
       if (placeholder && run) {
-        racePortrait(run).then((portrait) => {
+        deliveryPortrait(run).then((portrait) => {
           if (mode !== "shuttle" || placeholder.parentNode !== sprite) return;
           const train = document.createElement("canvas");
           train.width = portrait.width;
@@ -2405,72 +2449,6 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopCamera();
   });
-  const trainDetailDialog = make("dialog");
-  trainDetailDialog.setAttribute("aria-labelledby", "train-detail-title");
-  Object.assign(trainDetailDialog.style, { maxWidth: "610px", maxHeight: "90dvh", overflowY: "auto" });
-  document.body.append(trainDetailDialog);
-  let detailTrainId;
-  trainDetailDialog.addEventListener("close", () => {
-    const card = $("cards").querySelector('[data-id="' + detailTrainId + '"]');
-    (card ?? $("collection-filter")).focus({ preventScroll: true });
-  });
-  function openTrainDetail(train) {
-    detailTrainId = train.id;
-    const found = unlocked.has(train.id);
-    const heading = make("h2", train.name);
-    heading.id = "train-detail-title";
-    const art = collectionArt(train);
-    art.style.width = "min(100%, 480px)";
-    art.style.margin = "0 auto";
-    const copy = make("div");
-    copy.style.padding = "1rem";
-    const list = make("dl");
-    Object.assign(list.style, { display: "grid", gridTemplateColumns: "max-content 1fr", textAlign: "left", columnGap: "1rem", rowGap: "0.45rem" });
-    for (const [label, value] of [
-      ["図鑑番号", catalogNumber(train)], ["会社・形式", train.company], ["種類", train.type],
-      ["状態", train.status], ["レースの得意区間", specialty(train)],
-      ["加速", String(Number(train.a.toFixed(2)))], ["最高速", String(Number(train.v.toFixed(2)))]
-    ]) {
-      const entry = make("dd", value);
-      entry.style.margin = "0";
-      list.append(make("dt", label), entry);
-    }
-    const close = make("button", "とじる");
-    close.type = "button";
-    close.className = "secondary";
-    close.onclick = () => trainDetailDialog.close();
-    const actions = make("div");
-    actions.className = "dialog-actions";
-    actions.append(close);
-    const message = make("p");
-    message.setAttribute("role", "status");
-    if (found) {
-      const pick = make("button");
-      pick.type = "button";
-      pick.className = "primary";
-      const sync = () => {
-        const picked = lineup.has(train.id);
-        pick.textContent = picked ? "レース選択を解除" : "レースに選ぶ";
-        pick.setAttribute("aria-pressed", String(picked));
-      };
-      sync();
-      pick.onclick = () => {
-        if (lineup.has(train.id)) lineup.delete(train.id);
-        else if (lineup.size < 4) lineup.add(train.id);
-        else {
-          message.textContent = "出走できるのは4車両までです。";
-          return;
-        }
-        message.textContent = "";
-        sync();
-        renderCollection();
-      };
-      actions.append(pick);
-    } else message.textContent = "未発見";
-    copy.append(heading, list, make("small", "加速と最高速はゲーム内の基礎値です。"), message, actions);
-    trainDetailDialog.replaceChildren(art, copy);
-    trainDetailDialog.showModal();
-  }
   function renderCollection() {
     $("cards").replaceChildren();
     const filter = $("collection-filter").value;
@@ -2489,8 +2467,8 @@
       card.type = "button";
       card.dataset.id = train.id;
       card.className = showDetails ? "card" : "card unidentified";
-      card.disabled = !showDetails;
-      if (showDetails) card.setAttribute("aria-haspopup", "dialog");
+      card.disabled = !found;
+      if (found) card.setAttribute("aria-pressed", String(picked));
       const art = make("div");
       art.className = "card-art";
       art.append(showDetails ? collectionArt(train, true) : trainArt(train.id, 1));
@@ -2528,7 +2506,19 @@
         }
         copy.append(stats);
       }
-      if (showDetails) card.onclick = () => openTrainDetail(train);
+      if (found) {
+        card.onclick = () => {
+          if (lineup.has(train.id)) lineup.delete(train.id);
+          else if (lineup.size < 4) lineup.add(train.id);
+          else {
+            $("selection").textContent = "出走できるのは4車両までです。";
+            return;
+          }
+          renderCollection();
+          const newCard = $("cards").querySelector('[data-id="' + train.id + '"]');
+          (newCard ?? $("collection-filter")).focus({ preventScroll: true });
+        };
+      }
       card.append(art, copy);
       $("cards").append(card);
     }
@@ -2659,10 +2649,12 @@
     courses.append(speedChoice);
   }
   courses.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
-  const raceRules = make("details");
-  const raceRulesTitle = make("summary", "レースの速さのルール");
-  raceRulesTitle.style.cursor = "pointer";
-  raceRules.style.padding = "0.6rem 0";
+  const raceRules = make("dialog");
+  raceRules.id = "race-rules";
+  raceRules.setAttribute("aria-labelledby", "race-rules-title");
+  raceRules.style.padding = "1rem";
+  const raceRulesTitle = make("h2", "レースの速さのルール");
+  raceRulesTitle.id = "race-rules-title";
   const ruleList = make("dl");
   ruleList.style.textAlign = "left";
   for (const [section, rule] of [
@@ -2677,8 +2669,22 @@
     description.style.margin = "0 0 0.5rem";
     ruleList.append(term, description);
   }
-  raceRules.append(raceRulesTitle, ruleList);
-  courses.after(raceRules);
+  const closeRaceRules = make("button", "とじる");
+  closeRaceRules.type = "button";
+  closeRaceRules.className = "secondary";
+  closeRaceRules.onclick = () => raceRules.close();
+  raceRules.append(raceRulesTitle, ruleList, closeRaceRules);
+  document.body.append(raceRules);
+  const rulesButton = make("button", "速さのルール");
+  rulesButton.type = "button";
+  rulesButton.className = "link-button";
+  rulesButton.setAttribute("aria-haspopup", "dialog");
+  rulesButton.onclick = () => raceRules.showModal();
+  const courseLegend = courses.querySelector("legend");
+  if (courseLegend) {
+    Object.assign(courseLegend.style, { width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" });
+    courseLegend.append(rulesButton);
+  }
   courses.onchange = renderRace;
   $("start").onclick = () => {
     if (lanes.length < 2 || $("start").disabled) return;
