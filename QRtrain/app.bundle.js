@@ -1270,6 +1270,18 @@
       }
     }
   }
+  function qrPayload(qr) {
+    if (qr?.data) return qr.data;
+    if (!qr?.binaryData?.length) return "";
+    const bytes = Uint8Array.from(qr.binaryData);
+    for (const encoding of ["utf-8", "shift_jis"]) {
+      try {
+        return new TextDecoder(encoding, { fatal: true }).decode(bytes);
+      } catch {
+      }
+    }
+    return "";
+  }
   function createNativeQrDetector() {
     try {
       return typeof globalThis.BarcodeDetector === "function"
@@ -2390,8 +2402,9 @@
             const passes = cameraPasses(width2, height2, video.getBoundingClientRect(), $("scan-guide").getBoundingClientRect());
             const { region, maxSize, inversion, enhance } = passes[pass % passes.length];
             const qr = decode(video, region, maxSize, inversion, enhance);
-            if (qr?.data) {
-              discover(qr.data);
+            const payload = qrPayload(qr);
+            if (payload) {
+              discover(payload);
               return;
             }
             pass++;
@@ -2475,8 +2488,9 @@
         await new Promise((resolve) => setTimeout(resolve, 0));
         if (request !== imageRequest) return;
         const qr = decode(img, region, maxSize, void 0, enhance);
-        if (qr?.data) {
-          discover(qr.data);
+        const payload = qrPayload(qr);
+        if (payload) {
+          discover(payload);
           return;
         }
       }
