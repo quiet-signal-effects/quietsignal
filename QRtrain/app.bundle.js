@@ -1207,13 +1207,19 @@
     const bottom = Math.min(height2, Math.ceil((guideBox.bottom + padding - offsetY) / scale));
     return right > left && bottom > top ? [left, top, right - left, bottom - top] : fullFrame(width2, height2);
   }
+  function centeredScanRegion(width, height, fraction) {
+    const cropWidth = Math.ceil(width * fraction);
+    const cropHeight = Math.ceil(height * fraction);
+    return [Math.floor((width - cropWidth) / 2), Math.floor((height - cropHeight) / 2), cropWidth, cropHeight];
+  }
   function cameraPasses(width2, height2, videoBox, guideBox) {
     const guide = cameraRegion(width2, height2, videoBox, guideBox);
     const full = fullFrame(width2, height2);
     return [
-      { region: guide, maxSize: 1700, inversion: "dontInvert" },
+      { region: guide, maxSize: 2300, inversion: "dontInvert" },
       { region: full, maxSize: 900, inversion: "dontInvert" },
-      { region: guide, maxSize: 2200, enhance: true },
+      { region: guide, maxSize: 2300, enhance: true },
+      { region: centeredScanRegion(width2, height2, 0.58), maxSize: 2200 },
       { region: full, maxSize: 2e3 }
     ];
   }
@@ -1222,6 +1228,11 @@
     const size = Math.max(width2, height2);
     const passes = [{ region: full, maxSize: 960 }];
     if (size > 960) passes.push({ region: full, maxSize: 1800 });
+    if (size > 1500) {
+      const center = centeredScanRegion(width2, height2, 0.56);
+      passes.push({ region: center, maxSize: 2400 });
+      passes.push({ region: center, maxSize: 2400, enhance: true });
+    }
     if (size > 1800) {
       const tileWidth = Math.ceil(width2 * 0.65);
       const tileHeight = Math.ceil(height2 * 0.65);
@@ -1257,6 +1268,15 @@
         const pixel = index * 4;
         data[pixel] = data[pixel + 1] = data[pixel + 2] = sharpened;
       }
+    }
+  }
+  function createNativeQrDetector() {
+    try {
+      return typeof globalThis.BarcodeDetector === "function"
+        ? new globalThis.BarcodeDetector({ formats: ["qr_code"] })
+        : null;
+    } catch {
+      return null;
     }
   }
   function createQrDecoder(canvas, readQr) {
@@ -2357,6 +2377,9 @@
     $("camera").dataset.pending = "true";
     renderCameraButton("\u30AD\u30E3\u30F3\u30BB\u30EB");
     try {
+      let detector = createNativeQrDetector();
+      let detecting = false;
+      let nativeAfter = 0;
       let scan = function(time) {
         if (request !== cameraRequest) return;
         const video = $("video");
@@ -2372,6 +2395,25 @@
               return;
             }
             pass++;
+            if (detector && !detecting && time >= nativeAfter) {
+              detecting = true;
+              nativeAfter = time + 450;
+              const [left, top, w, h] = passes[0].region;
+              Promise.resolve().then(() => detector.detect(video)).then((codes) => {
+                if (request !== cameraRequest) return;
+                const code = codes.find(({ rawValue, boundingBox }) => {
+                  if (!rawValue || !boundingBox) return false;
+                  const x = boundingBox.x + boundingBox.width / 2;
+                  const y = boundingBox.y + boundingBox.height / 2;
+                  return x >= left && x <= left + w && y >= top && y <= top + h;
+                });
+                if (code) discover(code.rawValue);
+              }).catch(() => {
+                detector = null;
+              }).finally(() => {
+                detecting = false;
+              });
+            }
             nextScan = performance.now() + Math.max(65, performance.now() - started);
             if (time - began > 3500 && $("scan-status").hidden) {
               scanMessage("QR\u5168\u4F53\u3068\u767D\u3044\u3075\u3061\u3092\u67A0\u306B\u5165\u308C\u3001\u5C11\u3057\u96E2\u3057\u3066\u30D4\u30F3\u30C8\u3092\u5408\u308F\u305B\u3066\u307F\u3088\u3046\u3002");
@@ -2384,7 +2426,7 @@
         }
         frame = requestAnimationFrame(scan);
       };
-      const acquired = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false });
+      const acquired = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1440 }, frameRate: { ideal: 30 } }, audio: false });
       if (request !== cameraRequest) {
         acquired.getTracks().forEach((track2) => track2.stop());
         return;
